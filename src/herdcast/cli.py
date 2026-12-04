@@ -4,6 +4,7 @@
   herdcast backtest [--herd FILE]      experiments B and C on Hyperliquid candles
   herdcast demo [--rounds 2]           full rounds on a local chain with real drand + prices
   herdcast deploy --network test       testnet checks; --execute to create the subnet
+  herdcast activate / register         start_call and miner registration (dry run unless --execute)
   herdcast mine / validate             one live round on testnet
   herdcast status --netuid N           read the testnet subnet
 """
@@ -178,6 +179,37 @@ def cmd_validate(a) -> int:
     return 0
 
 
+def _exec(a, intent, hotkey: str, record: str) -> int:
+    if a.network != "test":
+        raise SystemExit("herdcast refuses mainnet. Use --network test.")
+    import bittensor as bt
+    sub = bt.Subtensor("test")
+    w = bt.Wallet(a.wallet, hotkey, path=a.wallet_path)
+    plan = sub.plan(intent, w)
+    print(plan)
+    if not a.execute:
+        print("dry run only. Add --execute to submit.")
+        return 0
+    res = sub.execute(intent, w)
+    print(res)
+    path = DATA / "testnet-log.json"
+    log = json.loads(path.read_text()) if path.exists() else []
+    log.append({"at_ist": _ist(time.time()), "step": record, "hotkey": w.hotkey.ss58_address,
+                "netuid": a.netuid, "result": str(res)})
+    _write(path, log)
+    return 0 if getattr(res, "success", False) else 1
+
+
+def cmd_activate(a) -> int:
+    import bittensor as bt
+    return _exec(a, bt.StartCall(netuid=a.netuid), a.owner_hotkey, "start_call")
+
+
+def cmd_register(a) -> int:
+    import bittensor as bt
+    return _exec(a, bt.BurnedRegister(netuid=a.netuid), a.hotkey, f"burned_register {a.hotkey}")
+
+
 def cmd_status(a) -> int:
     chain = _testnet(a)
     print(json.dumps({"netuid": a.netuid, "block": chain.head(), "hotkeys": chain.hotkeys()}, indent=1))
@@ -235,6 +267,17 @@ def main(argv=None) -> int:
     x.add_argument("--out", default="docs/data")
     x.add_argument("--no-weights", action="store_true")
     x.set_defaults(fn=cmd_validate)
+
+    x = s.add_parser("activate", help="start_call for a new testnet subnet")
+    net(x)
+    x.add_argument("--execute", action="store_true")
+    x.set_defaults(fn=cmd_activate)
+
+    x = s.add_parser("register", help="burned registration of a hotkey on the testnet subnet")
+    net(x)
+    x.add_argument("--hotkey", required=True)
+    x.add_argument("--execute", action="store_true")
+    x.set_defaults(fn=cmd_register)
 
     x = s.add_parser("status", help="read the testnet subnet")
     net(x)
