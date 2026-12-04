@@ -1,0 +1,16 @@
+{
+ "checked_at_ist": "04 Dec 2026, 15:10 IST",
+ "block": 8586243,
+ "network": "test",
+ "coldkey": "5GHtYKA11u2WNZz8qAaybRTyHkRqpPDCiwjMspiGGy2QXo9M",
+ "owner_hotkey": "5HmXg3U48sBmiCgCui5Kq62cmeEnxWBcy5PtBA7mNcAvuM3p",
+ "balance": "\u03c43.000000000",
+ "subnet_registration_cost": "\u03c41.000000000",
+ "plan_fee": "\u03c40.001731779",
+ "plan_warnings": [],
+ "plan_violations": [],
+ "register_result": "ExtrinsicResult(success=False, message='A per-key rate limit blocked this extrinsic before inclusion (weights commit/set or network registration). Wait for the rate-limit window, then retry.', block_hash=None, extrinsic_id=None, explorer_url=None, fee=None, events=[], error=ChainError('A per-key rate limit blocked this extrinsic before inclusion (weights commit/set or network registration). Wait for the rate-limit window, then retry.'), data={})",
+ "netuid": null,
+ "extrinsic": null,
+ "block_included": null
+}
