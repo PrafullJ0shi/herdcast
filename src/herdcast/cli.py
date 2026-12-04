@@ -36,7 +36,19 @@ def _ist(ts: float) -> str:
 
 
 def cmd_sim(a) -> int:
-    from .sim import experiment_a
+    from .sim import experiment_a, experiment_a_v3, experiment_d
+    if a.prereg == "v3":
+        r = experiment_a_v3(a.seeds)
+        _write(DATA / "experiment-a-v3.json", r)
+        for h in ("A1", "A2", "A3", "A4", "A5", "A6"):
+            print(f"{h}: held in {r[h]['held']} of {r[h]['of']} seeds (need {r[h]['need']}) -> "
+                  f"{'PASS' if r[h]['pass'] else 'FAIL'}")
+        d = experiment_d(a.seeds)
+        _write(DATA / "experiment-d.json", d)
+        for row in d["rows"]:
+            print(f"D: noise {row['noise_sd']}, edge {row['expected_edge']:+.4f}: A1 in {row['A1_held']} of 20, "
+                  f"median first paid round {row['median_first_paid_round']}, never paid {row['never_paid']}")
+        return 0
     r = experiment_a(a.seeds, a.prereg)
     _write(DATA / f"experiment-a-{a.prereg}.json", r)
     for h in ("A1", "A2", "A3", "A4"):
@@ -234,7 +246,7 @@ def main(argv=None) -> int:
 
     x = s.add_parser("sim", help="experiment A")
     x.add_argument("--seeds", type=int, default=20)
-    x.add_argument("--prereg", default="v2", choices=["v1", "v2"])
+    x.add_argument("--prereg", default="v3", choices=["v1", "v2", "v3"])
     x.set_defaults(fn=cmd_sim)
 
     x = s.add_parser("backtest", help="experiments B and C")
