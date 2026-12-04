@@ -4,30 +4,40 @@
 <meta name="description" content="herdcast is a Bittensor testnet subnet. Miners seal hourly BTC, ETH, SOL and HYPE direction forecasts with drand timelock; validators score them against Hyperliquid prices with the Brier score. Preregistered results, including failures.">
 <link rel="canonical" href="https://prafullj0shi.github.io/herdcast/">
 <meta property="og:title" content="herdcast: sealed, scored crypto forecasts on Bittensor">
-<meta property="og:description" content="A Bittensor subnet where forecasts are sealed before the hour and scored after it. Preregistered results, including failures.">
+<meta property="og:description" content="Forecasts sealed before the hour and scored after it, on a Bittensor subnet. Preregistered results, including failures.">
 <meta property="og:image" content="https://prafullj0shi.github.io/herdcast/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css"></head><body><main>
 <header><p class="k">Bittensor testnet subnet · 2026 Bittensor Global Hackathon, Track 1</p>
 <h1>herdcast</h1>
-<p class="lede">Miners publish the probability that BTC, ETH, SOL and HYPE close higher in one hour. Each forecast is sealed with drand timelock before the hour and opened after it. Validators score it with the Brier score against Hyperliquid prices.</p>
-<p class="links"><a href="https://github.com/PrafullJ0shi/herdcast">Code</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/RESULTS.md">Results</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/METHOD.md">Method</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/PREREGISTRATION-v2.md">Preregistration</a></p></header>
-<figure><img src="assets/mechanism.png" alt="One round: miner seals, chain commitment, validator opens with drand after the cutoff, scores with Hyperliquid prices, sets weights" width="1120"><figcaption>Figure 1. One round. A commitment in a block after the cutoff T is dropped.</figcaption></figure>
-<section><h2>1. Testnet</h2><p>Not registered yet. Checked 04 Dec 2026, 14:24 IST at block 8,586,015: lock cost τ1.000000000, planned fee τ0.001731779, coldkey balance τ0.000000000. Coldkey <code>5GHtYKA11u2WNZz8qAaybRTyHkRqpPDCiwjMspiGGy2QXo9M</code>.</p></section>
-<section><h2>2. Scoring rule under attack (simulation)</h2>
-<p>500 rounds, 4 coins, 20 seeds per version. v1: EMA alpha 0.05, seeds 0–19. v2: alpha 0.01, new seeds 1000–1019.</p>
-<table><thead><tr><th></th><th>Pass line</th><th>v1</th><th>v2</th><th>v2 result</th></tr></thead><tbody><tr><td>A1</td><td>skilled miner out-earns 20 spray hotkeys (≥19 seeds)</td><td class=n>16/20</td><td class=n>17/20</td><td><span class="no">fail</span></td></tr><tr><td>A2</td><td>5 clones gain nothing</td><td class=n>20/20</td><td class=n>20/20</td><td><span class="ok">pass</span></td></tr><tr><td>A3</td><td>flat 0.5 earns nothing</td><td class=n>20/20</td><td class=n>20/20</td><td><span class="ok">pass</span></td></tr><tr><td>A4</td><td>spray share ≤ 5%</td><td class=n>—/20</td><td class=n>20/20</td><td><span class="ok">pass</span></td></tr></tbody></table>
-<p class="note">A1 fails: in 3 of 20 v2 seeds the skilled miner's moving average was at or below 0, so nobody was paid. The sprayers were never paid.</p></section>
-<section><h2>3. Reference miner, out of sample</h2>
+<p class="lede">Every hour, miners publish the probability that BTC, ETH, SOL and HYPE close higher one hour later. Each forecast is sealed with drand timelock before the hour, so nobody can copy it while it counts, and scored after the hour with the Brier score against Hyperliquid prices.</p>
+<p class="links"><a href="https://github.com/PrafullJ0shi/herdcast">Code</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/MECHANISM.md">Mechanism</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/THREAT-MODEL.md">Threat model</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/RESULTS.md">Results</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/docs/TESTNET.md">Testnet</a> · <a href="https://github.com/PrafullJ0shi/herdcast/blob/main/PREREGISTRATION-v3.md">Preregistration v3</a></p></header>
+<dl class="facts">
+<div><dt>Rule v3, unseen seeds</dt><dd>A1–A5 pass 20/20 · A6 fail 17/20</dd></div>
+<div><dt>Spray, clones, copier</dt><dd>0 share in 20/20 seeds</dd></div>
+<div><dt>Reference miner, 1,471 h out of sample</dt><dd>-0.000336, p 0.158: no edge</dd></div>
+<div><dt>Testnet</dt><dd>not registered yet</dd></div>
+</dl>
+<figure><img src="assets/architecture.png" alt="Architecture: miners write sealed commitments to the Bittensor testnet; the validator reads them at the cutoff, opens them with drand, scores them with Hyperliquid prices and sets weights; Yuma consensus pays emission" width="1120"><figcaption>Figure 1. Architecture. Everything inside the dashed line is on the Bittensor testnet.</figcaption></figure>
+<section><h2>1. Testnet</h2><p>Not registered yet. Checked 04 Dec 2026, 14:24 IST at block 8,586,015: lock cost τ1.000000000, planned fee τ0.001731779.</p></section>
+<section><h2>2. Scoring rule under attack</h2>
+<p>Simulation, 500 rounds, 4 coins, 20 seeds per version, each on seeds it had never seen. Pass lines were hash-locked before each run. v1: moving average α 0.05. v2: α 0.01. v3: α 0.002, bias-corrected, no weight before 72 scored rounds, chosen on separate development seeds.</p>
+<table><thead><tr><th></th><th>Pass line</th><th>v1 (seeds 0–19)</th><th>v2 (1000–1019)</th><th>v3 (2000–2019)</th></tr></thead><tbody><tr><td>A1</td><td>skilled miner out-earns 20 spray hotkeys (need ≥19)</td><td class=n>16/20 <span class="no">fail</span></td><td class=n>17/20 <span class="no">fail</span></td><td class=n>20/20 <span class="ok">pass</span></td></tr><tr><td>A2</td><td>5 clones gain nothing</td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td></tr><tr><td>A3</td><td>flat 0.5 earns nothing</td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td></tr><tr><td>A4</td><td>spray hotkeys ≤ 5% combined</td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td><td class=n>20/20 <span class="ok">pass</span></td></tr><tr><td>A5</td><td>lagged copier ≤ 5%</td><td class=n>—</td><td class=n>—</td><td class=n>20/20 <span class="ok">pass</span></td></tr><tr><td>A6</td><td>skilled miner joining at round 250 paid by 500 (need ≥18)</td><td class=n>—</td><td class=n>—</td><td class=n>17/20 <span class="no">fail</span></td></tr></tbody></table>
+<p class="note">v1 and v2 failed A1 because a short average sometimes sat at or below 0 for an honest miner, so nobody was paid. v3's longer memory fixed that and made a late joiner slow to be paid: A6 failed. Both failures stay in the record.</p>
+<figure><img src="assets/mechanism.png" alt="One round: the miner seals before T, the validator snapshots the chain at T, opens at T and scores after T plus one hour" width="1120"><figcaption>Figure 2. One round. A commitment in a block after the cutoff T is dropped.</figcaption></figure></section>
+<section><h2>3. Smallest edge the rule can see</h2>
+<p>Experiment D, descriptive, seeds 3000–3019. A skilled miner's forecasts are the true probability plus noise; more noise, less edge.</p>
+<table><thead><tr><th>Noise sd</th><th>Expected round score</th><th>Out-earns sprayers</th><th>Median first paid round</th><th>Never paid</th></tr></thead><tbody><tr><td class=n>0.03</td><td class=n>+0.0066</td><td class=n>20/20</td><td class=n>72</td><td class=n>0</td></tr><tr><td class=n>0.05</td><td class=n>+0.0050</td><td class=n>20/20</td><td class=n>72</td><td class=n>0</td></tr><tr><td class=n>0.07</td><td class=n>+0.0026</td><td class=n>20/20</td><td class=n>72</td><td class=n>0</td></tr><tr><td class=n>0.09</td><td class=n>-0.0006</td><td class=n>7/20</td><td class=n>73</td><td class=n>2</td></tr></tbody></table></section>
+<section><h2>4. Reference miner, out of sample</h2>
 <table><tbody>
 <tr><td>Hours (BTC ETH SOL HYPE)</td><td class=n>5,000, 2026-05-10 00:00 UTC to 2026-12-04 07:00 UTC</td></tr>
 <tr><td>Frozen rule</td><td class=n>lookback 1 h, k -0.05</td></tr>
 <tr><td>Out-of-sample score (1,471 h)</td><td class=n>-0.000336</td></tr>
-<tr><td>Permutation p (1,000)</td><td class=n>0.158</td></tr>
+<tr><td>Permutation p (1,000 shuffles)</td><td class=n>0.158</td></tr>
 <tr><td>B1</td><td><span class="no">fail</span></td></tr></tbody></table>
 <p class="note">The reference miner is a baseline, not an edge. The herd-lean miner is shadow/untested (60 hours scored, below 0).</p></section>
-<section><h2>4. Local chain rounds</h2>
-<p>Real drand sealing and real Hyperliquid prices; the chain is a local stand-in.</p>
-<table><thead><tr><th>Cutoff</th><th>Outcomes</th><th>Accepted</th><th>Rejected</th><th>Round scores</th></tr></thead><tbody><tr><td>04 Dec 2026, 14:35 IST</td><td class=n>0 0 0 0</td><td>flat, momentum, herd, momentum-twin</td><td>late-copier: late: block 9 after cutoff block 8</td><td class=m>flat +0.0000, momentum +0.0203, herd -0.0070, momentum-twin +0.0203, late-copier +0.0000</td></tr><tr><td>04 Dec 2026, 14:45 IST</td><td class=n>1 0 1 1</td><td>flat, momentum, herd, momentum-twin</td><td>late-copier: late: block 59 after cutoff block 58</td><td class=m>flat +0.0000, momentum +0.0024, herd -0.0020, momentum-twin +0.0024, late-copier +0.0000</td></tr></tbody></table></section>
-<footer><p>MIT licence. Built with AI-assisted coding. Every number on this page is read from <code>docs/data/</code>.</p></footer>
+<section><h2>5. Local chain rounds</h2>
+<p><code>herdcast demo</code>: real drand sealing and real Hyperliquid prices; the chain is a local stand-in. A copy committed one block after each cutoff was rejected.</p>
+<table><thead><tr><th>Cutoff</th><th>Status</th><th>BTC ETH SOL HYPE</th><th>Accepted</th><th>Rejected</th></tr></thead><tbody><tr><td>04 Dec 2026, 15:22 IST</td><td>scored</td><td class=n>1 1 1 1</td><td class=n>4</td><td>late-copie: late: block 27 after cutoff block 26</td></tr><tr><td>04 Dec 2026, 15:20 IST</td><td>scored</td><td class=n>0 0 0 0</td><td class=n>4</td><td>late-copie: late: block 17 after cutoff block 16</td></tr><tr><td>04 Dec 2026, 15:18 IST</td><td>scored</td><td class=n>1 1 1 1</td><td class=n>4</td><td>late-copie: late: block 7 after cutoff block 6</td></tr></tbody></table></section>
+<footer><p>MIT licence. Built with AI-assisted coding. Every number on this page is read from <code>docs/data/</code> by <code>scripts/build_site.py</code>.</p></footer>
 </main></body></html>
