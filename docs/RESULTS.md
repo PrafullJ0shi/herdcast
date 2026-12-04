@@ -120,5 +120,5 @@ Last scored round (duplicates share one score; the 72-round gate keeps every wei
 | `5ExjHWKv…n4DM` | -0.03095 | -0.010589 |
 | `5E4YFgNu…uqdN` | -0.00702 | +0.003781 |
 
-Hourly rounds (cutoffs on the hour, UTC) were started at 17:26 IST; the first scores at 19:00 IST. None has been scored at the time of writing.
+Hourly rounds (cutoffs on the UTC hour, which is half past the hour in IST) started with the 17:30 IST cutoff; it scores at 18:30 IST. None has been scored at the time of writing.
 

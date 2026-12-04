@@ -56,7 +56,7 @@ if reg:
     if test:
         tn += f"<p>{len(test)} hourly round(s) logged.</p><table>{thead}<tbody>{round_rows(test)}</tbody></table>"
     else:
-        tn += "<p class=note>Hourly rounds started at 17:26 IST; none scored yet at build time.</p>"
+        tn += "<p class=note>Hourly rounds started with the 17:30 IST cutoff (the UTC hour); none scored yet at build time.</p>"
 else:
     tn = (f"<p>Not registered yet. Checked {e(pre['checked_at_ist'])} at block {pre['block']:,}: lock cost "
           f"{e(pre['subnet_registration_cost'])}, planned fee {e(pre['plan_fee'])}.</p>")

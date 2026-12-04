@@ -6,7 +6,7 @@
   chain demo, round-log format. Done.
 - Testnet subnet registered: **netuid 670**, block 8,586,747, extrinsic `8586747-0006`; activated;
   both reference miners registered; six scored 5-minute rounds. Done ([RESULTS](RESULTS.md#testnet)).
-- Hourly rounds running from 18:00 IST on 4 December; first scores at 19:00 IST.
+- Hourly rounds run on the UTC hour (half past the hour in IST) from 17:30 IST on 4 December; the first scores at 18:30 IST.
 
 ## Checkpoint 2 (22 December 2026)
 

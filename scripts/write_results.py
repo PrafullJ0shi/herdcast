@@ -122,7 +122,7 @@ if dep:
     if test:
         L += round_table(test, "Testnet rounds, hourly", f"{len(test)} hourly rounds on netuid {dep['netuid']} in `docs/data/testnet-rounds.jsonl`.")
     else:
-        L += ["Hourly rounds (cutoffs on the hour, UTC) were started at 17:26 IST; the first scores at 19:00 IST. None has been scored at the time of writing.", ""]
+        L += ["Hourly rounds (cutoffs on the UTC hour, which is half past the hour in IST) started with the 17:30 IST cutoff; it scores at 18:30 IST. None has been scored at the time of writing.", ""]
 else:
     L += ["Not registered yet. Dry-run plan against the live chain:", "", "| Measure | Value |", "|---|---|",
           f"| Checked | {pre['checked_at_ist']}, block {pre['block']:,} |",
