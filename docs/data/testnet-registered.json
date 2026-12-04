@@ -1,0 +1,14 @@
+{
+ "network": "test",
+ "netuid": 670,
+ "at_ist": "04 Dec 2026, 16:50 IST",
+ "block": 8586747,
+ "extrinsic_id": "8586747-0006",
+ "block_hash": "0xbc5382e3935064f6355ccb1f2968f947ec304127860a63e96f51a66e3801665e",
+ "lock_cost": "\u03c41.000000000",
+ "fee": "\u03c40.001731779",
+ "message": "Subnet 670 registered.",
+ "owner_coldkey": "5GHtYKA11u2WNZz8qAaybRTyHkRqpPDCiwjMspiGGy2QXo9M",
+ "owner_hotkey": "5HmXg3U48sBmiCgCui5Kq62cmeEnxWBcy5PtBA7mNcAvuM3p",
+ "explorer": "https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/0xbc5382e3935064f6355ccb1f2968f947ec304127860a63e96f51a66e3801665e"
+}

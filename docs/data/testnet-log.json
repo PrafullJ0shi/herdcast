@@ -1,0 +1,65 @@
+[
+ {
+  "at_ist": "04 Dec 2026, 16:50 IST",
+  "step": "register_network (subnet)",
+  "hotkey": "5HmXg3U48sBmiCgCui5Kq62cmeEnxWBcy5PtBA7mNcAvuM3p",
+  "netuid": 670,
+  "success": true,
+  "message": "Subnet 670 registered",
+  "extrinsic_id": "8586747-0006",
+  "fee": "τ0.001731779",
+  "lock": "τ1.0"
+ },
+ {
+  "at_ist": "04 Dec 2026, 16:53 IST",
+  "step": "start_call",
+  "hotkey": "5HmXg3U48sBmiCgCui5Kq62cmeEnxWBcy5PtBA7mNcAvuM3p",
+  "netuid": 670,
+  "success": true,
+  "message": "Success (subnet activated)",
+  "extrinsic_id": "8586759-0007",
+  "fee": "τ0.000172344"
+ },
+ {
+  "at_ist": "04 Dec 2026, 16:55 IST",
+  "step": "burned_register miner-momentum",
+  "hotkey": "5ExjHWKvgPcDUT9e7uQKNMuqe72H38c4H9A98u2ZpSjVn4DM",
+  "netuid": 670,
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "8586765-0008",
+  "fee": "τ0.001202935",
+  "burn": "τ0.971531934"
+ },
+ {
+  "at_ist": "04 Dec 2026, 16:56 IST",
+  "step": "burned_register miner-herd",
+  "hotkey": "5E4YFgNu7kiMJn9E1nPkXtn8yjdBozunMrBxqf92msoQuqdN",
+  "netuid": 670,
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "8586770-0006",
+  "fee": "τ0.001202935",
+  "burn": "τ1.212402023"
+ },
+ {
+  "at_ist": "04 Dec 2026, 16:58 IST",
+  "step": "smoke round: channel commitment (sealed forecast, 280 B)",
+  "hotkey": "5E4YFgNu7kiMJn9E1nPkXtn8yjdBozunMrBxqf92msoQuqdN",
+  "netuid": 670,
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "8586774-0008",
+  "fee": "τ0.000408982"
+ },
+ {
+  "at_ist": "04 Dec 2026, 16:58 IST",
+  "step": "smoke round: channel commitment (sealed forecast, 280 B)",
+  "hotkey": "5ExjHWKvgPcDUT9e7uQKNMuqe72H38c4H9A98u2ZpSjVn4DM",
+  "netuid": 670,
+  "success": true,
+  "message": "Success",
+  "extrinsic_id": "8586775-0005",
+  "fee": "τ0.000408982"
+ }
+]
