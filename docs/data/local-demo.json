@@ -1,0 +1,239 @@
+{
+ "version": "0.1.0",
+ "interval": "5m",
+ "rounds": [
+  {
+   "round_id": 1796375100,
+   "horizon": 300,
+   "cutoff_block": 8,
+   "outcomes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "accepted": {
+    "flat": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "momentum": [
+     0.46,
+     0.46,
+     0.46,
+     0.45
+    ],
+    "herd": [
+     0.5,
+     0.5,
+     0.6,
+     0.41
+    ],
+    "momentum-twin": [
+     0.46,
+     0.46,
+     0.46,
+     0.45
+    ]
+   },
+   "rejected": {
+    "late-copier": "late: block 9 after cutoff block 8"
+   },
+   "scores": {
+    "flat": 0.0,
+    "momentum": 0.020337499999999994,
+    "herd": -0.00702499999999999,
+    "momentum-twin": 0.020337499999999994,
+    "late-copier": 0.0
+   },
+   "skill": {
+    "flat": 0.0,
+    "momentum": 0.00020337499999999994,
+    "herd": -7.024999999999989e-05,
+    "momentum-twin": 0.00020337499999999994,
+    "late-copier": 0.0
+   },
+   "weights": {
+    "set": {
+     "owner": 0.0,
+     "flat": 0.0,
+     "momentum": 0.5,
+     "herd": 0.0,
+     "momentum-twin": 0.5,
+     "late-copier": 0.0
+    },
+    "result": {
+     "block": 34,
+     "uids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "weights": [
+      0.0,
+      0.0,
+      0.5,
+      0.0,
+      0.5,
+      0.0
+     ]
+    }
+   },
+   "submissions": [
+    {
+     "hotkey": "flat",
+     "round": 1796375100,
+     "drand_round": 34523912,
+     "bytes": 280,
+     "result": 1
+    },
+    {
+     "hotkey": "momentum",
+     "round": 1796375100,
+     "drand_round": 34523912,
+     "bytes": 280,
+     "result": 1
+    },
+    {
+     "hotkey": "herd",
+     "round": 1796375100,
+     "drand_round": 34523912,
+     "bytes": 280,
+     "result": 1
+    },
+    {
+     "hotkey": "momentum-twin",
+     "round": 1796375100,
+     "drand_round": 34523912,
+     "bytes": 280,
+     "result": 2
+    }
+   ],
+   "cutoff_ist": "04 Dec 2026, 14:35 IST"
+  },
+  {
+   "round_id": 1796375700,
+   "horizon": 300,
+   "cutoff_block": 58,
+   "outcomes": [
+    1,
+    0,
+    1,
+    1
+   ],
+   "accepted": {
+    "flat": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "momentum": [
+     0.52,
+     0.51,
+     0.5,
+     0.51
+    ],
+    "herd": [
+     0.5,
+     0.5,
+     0.6,
+     0.41
+    ],
+    "momentum-twin": [
+     0.52,
+     0.51,
+     0.5,
+     0.51
+    ]
+   },
+   "rejected": {
+    "late-copier": "late: block 59 after cutoff block 58"
+   },
+   "scores": {
+    "flat": 0.0,
+    "momentum": 0.0024250000000000035,
+    "herd": -0.0020250000000000268,
+    "momentum-twin": 0.0024250000000000035,
+    "late-copier": 0.0
+   },
+   "skill": {
+    "flat": 0.0,
+    "momentum": 0.00022559124999999998,
+    "herd": -8.979750000000016e-05,
+    "momentum-twin": 0.00022559124999999998,
+    "late-copier": 0.0
+   },
+   "weights": {
+    "set": {
+     "owner": 0.0,
+     "flat": 0.0,
+     "momentum": 0.5,
+     "herd": 0.0,
+     "momentum-twin": 0.5,
+     "late-copier": 0.0
+    },
+    "result": {
+     "block": 83,
+     "uids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "weights": [
+      0.0,
+      0.0,
+      0.5,
+      0.0,
+      0.5,
+      0.0
+     ]
+    }
+   },
+   "submissions": [
+    {
+     "hotkey": "flat",
+     "round": 1796375700,
+     "drand_round": 34524112,
+     "bytes": 280,
+     "result": 34
+    },
+    {
+     "hotkey": "momentum",
+     "round": 1796375700,
+     "drand_round": 34524112,
+     "bytes": 280,
+     "result": 34
+    },
+    {
+     "hotkey": "herd",
+     "round": 1796375700,
+     "drand_round": 34524112,
+     "bytes": 280,
+     "result": 34
+    },
+    {
+     "hotkey": "momentum-twin",
+     "round": 1796375700,
+     "drand_round": 34524112,
+     "bytes": 280,
+     "result": 35
+    }
+   ],
+   "cutoff_ist": "04 Dec 2026, 14:45 IST"
+  }
+ ],
+ "herd_lean": {
+  "HYPE": 0.0657,
+  "SOL": 1.0
+ },
+ "note": "local chain; real drand timelock; real Hyperliquid prices"
+}
