@@ -2,7 +2,7 @@
 
   herdcast sim                         experiment A, writes docs/data/experiment-a.json
   herdcast backtest [--herd FILE]      experiments B and C on Hyperliquid candles
-  herdcast demo [--rounds 2]           full rounds on a local chain with real drand + prices
+  herdcast demo                        3 one-minute rounds on a local chain, real drand + prices
   herdcast deploy --network test       testnet checks; --execute to create the subnet
   herdcast activate / register         start_call and miner registration (dry run unless --execute)
   herdcast mine / validate             one live round on testnet
@@ -105,6 +105,9 @@ def cmd_demo(a) -> int:
     horizon = INTERVAL_SECONDS[a.interval]
     run_dir = Path(a.out)
     run_dir.mkdir(parents=True, exist_ok=True)
+    for old in ("local-chain.json", "ledger.json", "rounds.jsonl"):
+        (run_dir / old).unlink(missing_ok=True)
+    log_path = run_dir / "rounds.jsonl"
     chain = LocalChain(run_dir / "local-chain.json", owner="owner")
     for hk in ("flat", "momentum", "herd", "momentum-twin", "late-copier"):
         chain.register(hk)
@@ -129,7 +132,7 @@ def cmd_demo(a) -> int:
         t = threading.Thread(target=late)
         t.start()
         t.join()
-        rep = validate(chain, cutoff, horizon, a.interval, ledger, cutoff_block=cut_block)
+        rep = validate(chain, cutoff, horizon, a.interval, ledger, cutoff_block=cut_block, log_path=log_path)
         rep_j = rep.to_json()
         rep_j["submissions"] = subs
         rep_j["cutoff_ist"] = _ist(cutoff)
@@ -137,6 +140,8 @@ def cmd_demo(a) -> int:
         print(json.dumps({"outcomes": rep.outcomes, "scores": rep.scores, "rejected": rep.rejected}, indent=1))
     _write(DATA / "local-demo.json", {"version": __version__, "interval": a.interval, "rounds": reports,
                                       "herd_lean": lean, "note": "local chain; real drand timelock; real Hyperliquid prices"})
+    (DATA / "local-rounds.jsonl").write_text(log_path.read_text())
+    print(f"wrote {DATA / 'local-rounds.jsonl'} (round log, format in docs/ROUND-LOG.md)")
     return 0
 
 
@@ -183,23 +188,50 @@ def cmd_mine(a) -> int:
     from .rounds import miner_submit, next_cutoff
     chain = _testnet(a)
     horizon = INTERVAL_SECONDS[a.interval]
-    cutoff = next_cutoff(horizon, min_lead=90)
-    lean = latest_herd_lean(Path(a.herd)) if a.herd else None
-    probs = _demo_probs(a.kind, a.interval, cutoff, lean)
-    r = miner_submit(chain, a.hotkey, cutoff, probs)
-    print(json.dumps(r, indent=1, default=str))
-    return 0
+    while True:
+        cutoff = next_cutoff(horizon, min_lead=a.lead)
+        if a.loop:
+            time.sleep(max(0.0, cutoff - a.lead - time.time()))
+        try:
+            lean = latest_herd_lean(Path(a.herd)) if a.herd else None
+            probs = _demo_probs(a.kind, a.interval, cutoff, lean)
+            r = miner_submit(chain, a.hotkey, cutoff, probs)
+            r["submitted_ist"] = _ist(time.time())
+            print(json.dumps(r, default=str), flush=True)
+        except Exception as e:  # noqa: BLE001 - a loop must survive one bad round
+            print(json.dumps({"round": cutoff, "hotkey": a.hotkey, "error": f"{type(e).__name__}: {str(e)[:200]}"}),
+                  flush=True)
+            if not a.loop:
+                return 1
+        if not a.loop:
+            return 0
+        time.sleep(max(0.0, cutoff - time.time()) + 1)
 
 
 def cmd_validate(a) -> int:
     from .market import INTERVAL_SECONDS
-    from .rounds import next_cutoff, validate
+    from .rounds import next_cutoff, snapshot_cutoff, validate
     chain = _testnet(a)
     horizon = INTERVAL_SECONDS[a.interval]
-    cutoff = a.cutoff or next_cutoff(horizon, min_lead=0)
-    rep = validate(chain, cutoff, horizon, a.interval, Path(a.ledger), set_weights=not a.no_weights)
-    _write(Path(a.out) / f"testnet-round-{cutoff}.json", rep.to_json())
-    return 0
+    lock = threading.Lock()
+
+    def score(cutoff, cb):
+        with lock:
+            rep = validate(chain, cutoff, horizon, a.interval, Path(a.ledger), cutoff_block=cb,
+                           set_weights=not a.no_weights, log_path=Path(a.log))
+        print(json.dumps({"round": cutoff, "status": rep.status, "accepted": list(rep.accepted),
+                          "rejected": rep.rejected, "scores": rep.scores}, default=str), flush=True)
+
+    while True:
+        cutoff = a.cutoff or next_cutoff(horizon, min_lead=0)
+        cb = snapshot_cutoff(chain, cutoff)
+        print(json.dumps({"round": cutoff, "cutoff_ist": _ist(cutoff), "cutoff_block": cb}), flush=True)
+        t = threading.Thread(target=score, args=(cutoff, cb), daemon=False)
+        t.start()
+        if not a.loop:
+            t.join()
+            return 0
+        time.sleep(2)
 
 
 def _exec(a, intent, hotkey: str, record: str) -> int:
@@ -256,8 +288,8 @@ def main(argv=None) -> int:
     x.set_defaults(fn=cmd_backtest)
 
     x = s.add_parser("demo", help="rounds on a local chain")
-    x.add_argument("--rounds", type=int, default=2)
-    x.add_argument("--interval", default="5m", choices=["1m", "5m", "15m", "1h"])
+    x.add_argument("--rounds", type=int, default=3)
+    x.add_argument("--interval", default="1m", choices=["1m", "5m", "15m", "1h"])
     x.add_argument("--out", default="runs/demo")
     x.add_argument("--herd", help="Herd of Top Traders history.json (optional)")
     x.set_defaults(fn=cmd_demo)
@@ -280,6 +312,8 @@ def main(argv=None) -> int:
     x.add_argument("--kind", default="momentum", choices=["flat", "momentum", "herd"])
     x.add_argument("--interval", default="1h", choices=["5m", "15m", "1h"])
     x.add_argument("--herd")
+    x.add_argument("--lead", type=int, default=120, help="seconds before the cutoff to submit")
+    x.add_argument("--loop", action="store_true", help="submit every round until stopped")
     x.set_defaults(fn=cmd_mine)
 
     x = s.add_parser("validate", help="score one round on testnet and set weights")
@@ -287,8 +321,9 @@ def main(argv=None) -> int:
     x.add_argument("--interval", default="1h", choices=["5m", "15m", "1h"])
     x.add_argument("--cutoff", type=int)
     x.add_argument("--ledger", default="runs/testnet-ledger.json")
-    x.add_argument("--out", default="docs/data")
+    x.add_argument("--log", default="docs/data/testnet-rounds.jsonl")
     x.add_argument("--no-weights", action="store_true")
+    x.add_argument("--loop", action="store_true", help="validate every round until stopped")
     x.set_defaults(fn=cmd_validate)
 
     x = s.add_parser("activate", help="start_call for a new testnet subnet")
