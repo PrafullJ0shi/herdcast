@@ -8,58 +8,65 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-9A3B12"></a>
   <img alt="bittensor SDK 11.3.8" src="https://img.shields.io/badge/bittensor%20SDK-11.3.8-5F5B53">
-  <img alt="Tests: 18 passed" src="https://img.shields.io/badge/tests-18%20passed-5F5B53">
-  <a href="docs/RESULTS.md"><img alt="Preregistered: v1 and v2" src="https://img.shields.io/badge/preregistered-v1%20%2B%20v2-5F5B53"></a>
-  <a href="docs/TESTNET.md"><img alt="Testnet: not registered yet" src="https://img.shields.io/badge/testnet-not%20registered%20yet-5F5B53"></a>
+  <img alt="Tests: 24 passed" src="https://img.shields.io/badge/tests-24%20passed-5F5B53">
+  <a href="docs/RESULTS.md"><img alt="Preregistered: v1, v2, v3" src="https://img.shields.io/badge/preregistered-v1%20%C2%B7%20v2%20%C2%B7%20v3-5F5B53"></a>
+  <!--BADGE-TESTNET--><a href="docs/TESTNET.md"><img alt="Testnet: not registered yet" src="https://img.shields.io/badge/testnet-not%20registered%20yet-5F5B53"></a><!--/BADGE-TESTNET-->
 </p>
 
-# herdcast: a Bittensor subnet where miners publish sealed hourly crypto forecasts and validators score them against Hyperliquid prices
+# herdcast: a Bittensor subnet for sealed hourly crypto forecasts, scored against public prices
 
-**herdcast** is a [Bittensor](https://bittensor.com) subnet (Track 1, Build a Subnet, 2026
-Bittensor Global Hackathon). Each hour, miners publish the probability that BTC, ETH, SOL and
-HYPE close higher one hour later. Each forecast is encrypted with
-[drand](https://drand.love) timelock to the start of the hour and stored as an on-chain
-commitment, so nobody can read or copy it while it still counts. After the hour, validators
-open the forecasts, score them with the Brier score against public
-[Hyperliquid](https://hyperliquid.xyz) prices, and set weights from a moving average.
+Each hour, herdcast miners publish the probability that BTC, ETH, SOL and HYPE close higher one
+hour later. A forecast is encrypted with [drand](https://drand.love) timelock to the start of the
+hour and stored as an on-chain commitment, so nobody can read or copy it while it still counts.
+After the hour, validators open every forecast, score it with the Brier score against public
+[Hyperliquid](https://hyperliquid.xyz) candles and set weights. The commodity is a calibrated
+forecast stream whose track record nobody can edit afterwards.
 
-The commodity is a calibrated forecast stream with a track record nobody can edit. Python,
-the official bittensor SDK, no API keys.
+Track 1 (Build a Subnet), 2026 Bittensor Global Hackathon. Python, the official bittensor SDK,
+no API keys, testnet only.
 
 **Live page:** [prafullj0shi.github.io/herdcast](https://prafullj0shi.github.io/herdcast/) ·
 **Pitch:** [docs/PITCH.md](docs/PITCH.md) · **Results:** [docs/RESULTS.md](docs/RESULTS.md)
 
-![One herdcast round: miner, chain commitment, validator, weights; drand and Hyperliquid feed the validator](docs/assets/mechanism.png)
+![Architecture: miners write sealed commitments on the Bittensor testnet; the validator reads them at the cutoff, opens them with drand, scores them with Hyperliquid prices and sets weights; Yuma consensus pays emission](docs/assets/architecture.png)
 
 ## Status
 
-Version 0.1.0, 4 December 2026. What is true today:
+Version 0.2.0, 4 December 2026.
 
-- `pytest` reports **18 passed, 0 failed**.
-- Full rounds ran on a local chain with real drand sealing and real Hyperliquid prices
-  ([results](docs/RESULTS.md#local-chain-demo-real-drand-real-prices)). A copy submitted
-  after the cutoff was rejected.
-- **Not on testnet yet.** The testnet wallet exists and the subnet registration was planned
-  against the live chain (lock cost 1 test TAO, fee 0.0017), but the coldkey holds 0 test
-  TAO. There is no netuid yet ([docs/TESTNET.md](docs/TESTNET.md)).
+<!--STATUS-TESTNET-->
+- **Testnet:** not registered yet. The coldkey holds 5 test TAO; registration is waiting for
+  the network-wide rate limit (one new subnet per 720 blocks) to open.
+<!--/STATUS-TESTNET-->
+- `pytest`: **24 passed, 0 failed**.
+- Local chain: 3 rounds with real drand sealing and real Hyperliquid prices. A copy committed
+  one block after each cutoff was rejected all 3 times ([round log](docs/data/local-rounds.jsonl)).
 
 ## Results, including the ones that failed
 
-Every claim was preregistered and hash-locked before it ran
-([PREREGISTRATION.md](PREREGISTRATION.md), [PREREGISTRATION-v2.md](PREREGISTRATION-v2.md)).
+Every pass line was hash-locked in a preregistration file before its run
+([v1](PREREGISTRATION.md), [v2](PREREGISTRATION-v2.md), [v3](PREREGISTRATION-v3.md)). Each
+version ran on 20 seeds it had never seen; v3's setting was chosen on separate development seeds.
 
-| Test | Result |
+| Test (500 simulated rounds, 20 seeds) | v1 α 0.05 | v2 α 0.01 | v3 α 0.002 + 72-round gate |
+|---|---|---|---|
+| A1: a skilled miner out-earns 20 spray hotkeys (need ≥19) | **fail** 16/20 | **fail** 17/20 | pass 20/20 |
+| A2: five clones of the skilled miner gain nothing | pass 20/20 | pass 20/20 | pass 20/20 |
+| A3: a flat 0.5 forecaster earns nothing | pass 20/20 | pass 20/20 | pass 20/20 |
+| A4: spray hotkeys get ≤5% combined | 20/20 (not preregistered) | pass 20/20 | pass 20/20 |
+| A5: a miner copying last round's forecasts gets ≤5% | — | — | pass 20/20 |
+| A6: a skilled miner joining at round 250 is paid by round 500 (need ≥18) | — | — | **fail** 17/20 |
+
+| Test on real Hyperliquid data | Result |
 |---|---|
-| A2: five clones of a good miner gain nothing | pass, 20 of 20 seeds |
-| A3: a flat 0.5 forecaster earns nothing | pass, 20 of 20 seeds |
-| A4: 20 random spray hotkeys get at most 5% combined | pass, 20 of 20 seeds (share 0 in every seed) |
-| A1: a skilled miner out-earns the sprayers | **fail**: 16 of 20 (v1), 17 of 20 on fresh seeds (v2); needed 19 |
-| B1: the momentum reference miner beats a coin flip out of sample | **fail**: score −0.000336, permutation p 0.158, 1,471 hours |
-| C: herd lean of screened traders | shadow/untested: 60 hours scored, below 0 on both coins |
+| B1: the momentum reference miner beats a coin flip out of sample | **fail**: score −0.000336 over 1,471 hours, permutation p 0.158 |
+| C: herd lean of screened traders | shadow/untested: 60 hours, below 0 on both coins |
+| D: smallest edge v3 can see (descriptive) | paid in 20/20 seeds at edge +0.0026; 7/20 at edge −0.0006 |
 
-A1 fails because the rule sometimes pays nobody: with binary outcomes, 500 rounds are not
-always enough to tell a small real edge from zero. It never paid the attacker. Next steps
-are in [docs/ROADMAP.md](docs/ROADMAP.md).
+v1 and v2 failed because a short moving average sometimes sat at or below 0 for an honest
+miner, so nobody was paid. v3 fixed that with a longer memory and a gate, and the same longer
+memory made a late joiner slow to be paid (A6). Both failures stay in the record; the roadmap
+says what comes next. Full tables: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Quick start (Windows)
 
@@ -73,67 +80,77 @@ py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e .[test]
 pytest -q
-herdcast sim
+herdcast demo
 ```
+
+`herdcast demo` runs three one-minute rounds on a local chain with real drand and real
+Hyperliquid prices, about four minutes, and prints each round's log line.
 
 On macOS and Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 ## Usage
 
 ```powershell
-herdcast sim                    # experiment A, writes docs/data/experiment-a-v2.json
-herdcast backtest               # experiment B on 5,000 Hyperliquid hours
-herdcast demo --rounds 2        # local chain, real drand, real prices, 5-minute rounds
+herdcast demo                   # local chain, real drand, real prices: 3 one-minute rounds
+herdcast sim                    # experiment A with the v3 rule (--prereg v1|v2 for the old ones)
+herdcast backtest               # experiments B and C on 5,000 Hyperliquid hours
 herdcast deploy --network test  # testnet dry run: balance, lock cost, fee
 python scripts/write_results.py # regenerate docs/RESULTS.md from docs/data
 ```
 
-Testnet bring-up, mining and validating: [docs/TESTNET.md](docs/TESTNET.md).
+The demo writes one JSON line per round in the [round-log format](docs/ROUND-LOG.md).
+Testnet registration, mining and validating: [docs/TESTNET.md](docs/TESTNET.md).
 
 ## How it works
+
+![One round: the miner seals before T, the validator snapshots at T, opens at T, scores at T+1h](docs/assets/mechanism.png)
 
 - **Miner** encodes `hc1|T|p_btc,p_eth,p_sol,p_hype`, seals it to the drand round at the
   cutoff T and publishes it as a channel commitment (mechanism 0, channel 7, 276 bytes).
 - **Validator** records the chain head at T and drops later commitments, rejects seals that
-  open before T and forecasts for another round, opens the rest, and waits for the hour.
-- **Score**: per coin (0.5 − y)² − (p − y)², the coin-flip Brier score minus the miner's.
-  Identical vectors share one score. Skill is an EMA (alpha 0.01). Weights are
-  max(skill, 0), normalised; if nobody is positive, weight goes to the owner uid.
+  open before T and forecasts for another round, opens the rest with drand (with retries; a
+  round is skipped, not guessed, if drand stays down) and waits for the hour to close.
+- **Score:** per coin (0.5 − y)² − (p − y)², the coin-flip Brier score minus the miner's.
+  Identical vectors share one score. Skill is a bias-corrected moving average (α 0.002); a
+  hotkey needs 72 scored rounds before it can earn. Weights are max(skill, 0), normalised;
+  if nobody qualifies, weight goes to the owner uid.
+- **Weights** are set through the SDK, which sends them as a timelocked commit because the
+  subnet has commit-reveal enabled, so validators cannot copy each other either.
 
-Details and the attack table: [docs/METHOD.md](docs/METHOD.md).
+Mechanism: [docs/MECHANISM.md](docs/MECHANISM.md). Attacks and known weaknesses:
+[docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 ## Project structure
 
 ```text
 src/herdcast/protocol.py   payload format, drand seal and open
-src/herdcast/scoring.py    Brier skill, duplicate split, EMA, weights
+src/herdcast/scoring.py    Brier skill, duplicate split, moving average, gate, weights
 src/herdcast/rounds.py     one round: commit, cutoff, collect, score, set weights
 src/herdcast/chain.py      local chain and bittensor testnet adapter (mainnet refused)
 src/herdcast/market.py     Hyperliquid candles and outcomes
 src/herdcast/miners.py     reference miners: flat, momentum, herd (shadow/untested)
-src/herdcast/sim.py        experiment A
+src/herdcast/retry.py      retries with backoff for chain and drand calls
+src/herdcast/sim.py        experiments A and D
 src/herdcast/backtest.py   experiments B and C
 scripts/                   results writer, testnet bring-up
-docs/                      method, results, testnet, pitch, roadmap, data, live page
+docs/                      mechanism, threat model, results, testnet, round log, roadmap, live page
 tests/                     pytest suite
 ```
 
 ## Documentation
 
-[Method](docs/METHOD.md) · [Results](docs/RESULTS.md) · [Testnet](docs/TESTNET.md) ·
-[Pitch](docs/PITCH.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md) ·
+[Mechanism](docs/MECHANISM.md) · [Threat model](docs/THREAT-MODEL.md) ·
+[Results](docs/RESULTS.md) · [Testnet](docs/TESTNET.md) · [Round log](docs/ROUND-LOG.md) ·
+[Roadmap](docs/ROADMAP.md) · [Pitch](docs/PITCH.md) · [Changelog](CHANGELOG.md) ·
 [Design notes](DESIGN.md)
-
-## Roadmap
-
-- Register the subnet on testnet and run hourly rounds for at least a week (checkpoint 2).
-- Enable commit-reveal weights and verify the commitment read against the live subnet.
-- A v3 scoring rule that pays a small honest edge, preregistered before it runs.
 
 ## Limits
 
-- No testnet netuid yet; all round evidence so far is from the local chain.
-- The reference miners have no edge. They exist to exercise the mechanism.
+- The reference miners have no edge (B1 failed). They exist to exercise the mechanism.
+- No hotkey can earn before 72 scored rounds, so for the first three days of a subnet every
+  weight goes to the owner uid.
+- The copy and sybil results come from a simulation with independent hourly outcomes; real
+  prices are correlated across coins and hours.
 - The herd miner uses a long-share feed from a separate project and is untested.
 
 ## Disclosure
