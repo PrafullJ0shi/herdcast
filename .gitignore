@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# keys never live in this repo; wallets are kept outside it
+wallets/
+*.mnemonic
+.env
+runs/local-chain*.json
