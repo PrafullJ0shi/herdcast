@@ -1,0 +1,14 @@
+{
+ "snapshots": 51,
+ "coins": {
+  "HYPE": {
+   "scored": 45,
+   "mean_score": -0.01559097927111111
+  },
+  "SOL": {
+   "scored": 15,
+   "mean_score": -0.0031512798933333473
+  }
+ },
+ "label": "shadow/untested"
+}
