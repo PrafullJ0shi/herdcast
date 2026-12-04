@@ -9,4 +9,4 @@ dist/
 wallets/
 *.mnemonic
 .env
-runs/local-chain*.json
+runs/

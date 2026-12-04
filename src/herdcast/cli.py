@@ -66,11 +66,22 @@ def _demo_probs(kind: str, interval: str, cutoff: int, lean: dict | None):
         return tuple(flat() for _ in COINS)
     if kind == "herd":
         return tuple(herd((lean or {}).get(c)) for c in COINS)
+    L, k = _frozen_momentum()
+    step = market.INTERVAL_SECONDS[interval]
     out = []
     for c in COINS:
-        closes = market.last_closes(c, interval, cutoff - 60, 100)
-        out.append(momentum(closes, 3, 0.05, 72))
+        closes = market.last_closes(c, interval, cutoff // step * step - step, 100)
+        out.append(momentum(closes, L, k, 72))
     return tuple(out)
+
+
+def _frozen_momentum() -> tuple[int, float]:
+    """The rule frozen in-sample by experiment B; (1, -0.05) if that file is missing."""
+    f = DATA / "experiment-b.json"
+    if f.exists():
+        b = json.loads(f.read_text())["frozen"]
+        return int(b["L"]), float(b["k"])
+    return 1, -0.05
 
 
 def cmd_demo(a) -> int:
