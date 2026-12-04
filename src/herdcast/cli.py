@@ -267,7 +267,14 @@ def cmd_register(a) -> int:
 
 def cmd_status(a) -> int:
     chain = _testnet(a)
-    print(json.dumps({"netuid": a.netuid, "block": chain.head(), "hotkeys": chain.hotkeys()}, indent=1))
+    sub = chain.sub
+    info = {"netuid": a.netuid, "block": chain.head(), "hotkeys": chain.hotkeys()}
+    for name in ("commit_reveal_enabled", "burn"):
+        try:
+            info[name] = str(sub.read(name, netuid=a.netuid))
+        except Exception as e:  # noqa: BLE001
+            info[name] = f"unreadable: {type(e).__name__}"
+    print(json.dumps(info, indent=1, default=str))
     return 0
 
 
