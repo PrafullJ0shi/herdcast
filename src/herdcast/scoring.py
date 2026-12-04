@@ -50,29 +50,51 @@ def score_round(forecasts: dict[str, tuple[float, ...]], outcomes, hotkeys) -> d
 
 @dataclass
 class Ledger:
-    """Per-hotkey EMA of round scores."""
+    """Per-hotkey moving average of round scores.
+
+    v1/v2: plain EMA starting at 0, no gate (``bias_correct=False, min_rounds=0``).
+    v3: the EMA is divided by 1 - (1 - alpha)^n, n = rounds the hotkey has been scored
+    (a weighted mean of its own history), and a hotkey gets no weight before ``min_rounds``.
+    """
 
     alpha: float = EMA_ALPHA
     skill: dict[str, float] = field(default_factory=dict)
     rounds: int = 0
+    bias_correct: bool = False
+    min_rounds: int = 0
+    n: dict[str, int] = field(default_factory=dict)
 
     def update(self, scores: dict[str, float]) -> None:
         for hk, s in scores.items():
             prev = self.skill.get(hk, 0.0)
             self.skill[hk] = (1 - self.alpha) * prev + self.alpha * s
+            self.n[hk] = self.n.get(hk, 0) + 1
         self.rounds += 1
 
+    def estimate(self, hk: str) -> float:
+        raw = self.skill.get(hk, 0.0)
+        k = self.n.get(hk, 0)
+        if not self.bias_correct or k == 0:
+            return raw
+        return raw / (1 - (1 - self.alpha) ** k)
+
     def weights(self, hotkeys, owner: str | None = None) -> dict[str, float]:
-        pos = {hk: max(self.skill.get(hk, 0.0), 0.0) for hk in hotkeys}
+        pos = {}
+        for hk in hotkeys:
+            eligible = self.n.get(hk, 0) >= self.min_rounds
+            pos[hk] = max(self.estimate(hk), 0.0) if eligible else 0.0
         total = sum(pos.values())
         if total <= 0:
             return {hk: (1.0 if hk == owner else 0.0) for hk in hotkeys}
         return {hk: v / total for hk, v in pos.items()}
 
     def to_json(self) -> dict:
-        return {"alpha": self.alpha, "rounds": self.rounds, "skill": self.skill}
+        return {"alpha": self.alpha, "rounds": self.rounds, "bias_correct": self.bias_correct,
+                "min_rounds": self.min_rounds, "skill": self.skill, "n": self.n,
+                "estimate": {hk: self.estimate(hk) for hk in self.skill}}
 
     @classmethod
     def from_json(cls, d: dict) -> "Ledger":
         return cls(alpha=d.get("alpha", EMA_ALPHA), skill=dict(d.get("skill", {})),
-                   rounds=int(d.get("rounds", 0)))
+                   rounds=int(d.get("rounds", 0)), bias_correct=bool(d.get("bias_correct", False)),
+                   min_rounds=int(d.get("min_rounds", 0)), n={k: int(v) for k, v in d.get("n", {}).items()})
