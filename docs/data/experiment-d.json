@@ -1,0 +1,35 @@
+{
+ "prereg": "v3",
+ "first_seed": 3000,
+ "seeds": 20,
+ "rows": [
+  {
+   "noise_sd": 0.03,
+   "expected_edge": 0.0066,
+   "A1_held": 20,
+   "median_first_paid_round": 72,
+   "never_paid": 0
+  },
+  {
+   "noise_sd": 0.05,
+   "expected_edge": 0.005,
+   "A1_held": 20,
+   "median_first_paid_round": 72,
+   "never_paid": 0
+  },
+  {
+   "noise_sd": 0.07,
+   "expected_edge": 0.0026,
+   "A1_held": 20,
+   "median_first_paid_round": 72,
+   "never_paid": 0
+  },
+  {
+   "noise_sd": 0.09,
+   "expected_edge": -0.0006,
+   "A1_held": 7,
+   "median_first_paid_round": 73,
+   "never_paid": 2
+  }
+ ]
+}
