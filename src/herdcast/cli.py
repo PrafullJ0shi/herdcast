@@ -1,0 +1,247 @@
+"""herdcast command line.
+
+  herdcast sim                         experiment A, writes docs/data/experiment-a.json
+  herdcast backtest [--herd FILE]      experiments B and C on Hyperliquid candles
+  herdcast demo [--rounds 2]           full rounds on a local chain with real drand + prices
+  herdcast deploy --network test       testnet checks; --execute to create the subnet
+  herdcast mine / validate             one live round on testnet
+  herdcast status --netuid N           read the testnet subnet
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+
+from . import __version__
+
+DATA = Path("docs/data")
+WALLET_PATH = os.environ.get("HERDCAST_WALLET_PATH", str(Path.home() / ".bittensor" / "wallets"))
+
+
+def _write(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=1, default=str))
+    print(f"wrote {path}")
+
+
+def _ist(ts: float) -> str:
+    from datetime import datetime, timedelta, timezone
+    return datetime.fromtimestamp(ts, tz=timezone(timedelta(hours=5, minutes=30))).strftime("%d %b %Y, %H:%M IST")
+
+
+def cmd_sim(a) -> int:
+    from .sim import experiment_a
+    r = experiment_a(a.seeds)
+    _write(DATA / "experiment-a.json", r)
+    for h in ("A1", "A2", "A3"):
+        print(f"{h}: held in {r[h]['held']} of {r[h]['of']} seeds -> {'PASS' if r[h]['pass'] else 'FAIL'}")
+    return 0
+
+
+def cmd_backtest(a) -> int:
+    from .backtest import experiment_b, experiment_c
+    cache = Path(a.cache)
+    b = experiment_b(cache, a.perms)
+    _write(DATA / "experiment-b.json", b)
+    print(f"B: frozen L={b['frozen']['L']} k={b['frozen']['k']}, out-of-sample mean score "
+          f"{b['oos_mean_score']:+.6f}, permutation p {b['perm_p']:.3f} -> {'PASS' if b['B1']['pass'] else 'FAIL'}")
+    if a.herd:
+        c = experiment_c(Path(a.herd), cache)
+        _write(DATA / "experiment-c.json", c)
+        print("C (shadow/untested):", json.dumps(c["coins"]))
+    return 0
+
+
+def _demo_probs(kind: str, interval: str, cutoff: int, lean: dict | None):
+    from . import market
+    from .miners import flat, herd, momentum
+    from .protocol import COINS
+    if kind == "flat":
+        return tuple(flat() for _ in COINS)
+    if kind == "herd":
+        return tuple(herd((lean or {}).get(c)) for c in COINS)
+    out = []
+    for c in COINS:
+        closes = market.last_closes(c, interval, cutoff - 60, 100)
+        out.append(momentum(closes, 3, 0.05, 72))
+    return tuple(out)
+
+
+def cmd_demo(a) -> int:
+    from .chain import LocalChain
+    from .market import INTERVAL_SECONDS
+    from .miners import latest_herd_lean
+    from .rounds import miner_submit, next_cutoff, snapshot_cutoff, validate
+
+    horizon = INTERVAL_SECONDS[a.interval]
+    run_dir = Path(a.out)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    chain = LocalChain(run_dir / "local-chain.json", owner="owner")
+    for hk in ("flat", "momentum", "herd", "momentum-twin", "late-copier"):
+        chain.register(hk)
+    lean = latest_herd_lean(Path(a.herd)) if a.herd and Path(a.herd).exists() else None
+    ledger = run_dir / "ledger.json"
+    reports = []
+    for n in range(a.rounds):
+        cutoff = next_cutoff(horizon, min_lead=45)
+        print(f"round {n + 1}: cutoff {_ist(cutoff)}, horizon {horizon}s")
+        subs = []
+        for hk in ("flat", "momentum", "herd"):
+            subs.append(miner_submit(chain, hk, cutoff, _demo_probs(hk, a.interval, cutoff, lean)))
+        mom = _demo_probs("momentum", a.interval, cutoff, lean)
+        subs.append(miner_submit(chain, "momentum-twin", cutoff, mom))  # identical vector
+        cut_block = snapshot_cutoff(chain, cutoff)
+
+        def late():  # tries to copy after the cutoff; must be rejected
+            time.sleep(15)
+            from .protocol import Forecast, seal
+            ct, _ = seal(Forecast(cutoff, mom), cutoff)
+            chain.commit("late-copier", ct)
+        t = threading.Thread(target=late)
+        t.start()
+        t.join()
+        rep = validate(chain, cutoff, horizon, a.interval, ledger, cutoff_block=cut_block)
+        rep_j = rep.to_json()
+        rep_j["submissions"] = subs
+        rep_j["cutoff_ist"] = _ist(cutoff)
+        reports.append(rep_j)
+        print(json.dumps({"outcomes": rep.outcomes, "scores": rep.scores, "rejected": rep.rejected}, indent=1))
+    _write(DATA / "local-demo.json", {"version": __version__, "interval": a.interval, "rounds": reports,
+                                      "herd_lean": lean, "note": "local chain; real drand timelock; real Hyperliquid prices"})
+    return 0
+
+
+def _testnet(a):
+    from .chain import TestnetChain
+    return TestnetChain(a.netuid, a.wallet, a.wallet_path, owner_hotkey=a.owner_hotkey, network=a.network)
+
+
+def cmd_deploy(a) -> int:
+    if a.network != "test":
+        raise SystemExit("herdcast refuses mainnet. Use --network test.")
+    import bittensor as bt
+    sub = bt.Subtensor("test")
+    w = bt.Wallet(a.wallet, a.owner_hotkey, path=a.wallet_path)
+    cold = w.coldkeypub.ss58_address
+    bal = sub.balances.get(cold)
+    cost = sub.subnets.subnet_registration_cost()
+    plan = sub.plan(bt.RegisterSubnet(), w)
+    rec = {"checked_at_ist": _ist(time.time()), "block": int(sub.block), "network": "test",
+           "coldkey": cold, "owner_hotkey": w.hotkey.ss58_address, "balance": str(bal),
+           "subnet_registration_cost": str(cost), "plan_fee": str(plan.fee),
+           "plan_warnings": list(plan.warnings), "plan_violations": list(plan.violations)}
+    print(json.dumps(rec, indent=1))
+    if not a.execute:
+        _write(DATA / "testnet-precheck.json", rec)
+        print("dry run only. Add --execute to register the subnet.")
+        return 0
+    need = float(cost.tao) + 0.05
+    if float(bal.tao) < need:
+        print(f"balance {bal} is below the {need:.3f} test TAO needed. Fund the coldkey {cold} on testnet first.")
+        return 2
+    res = sub.execute(bt.RegisterSubnet(), w)
+    print(res)
+    out = {**rec, "register_result": str(res), "netuid": getattr(res, "netuid", None),
+           "extrinsic": getattr(res, "extrinsic_hash", None) or getattr(res, "tx_hash", None),
+           "block_included": getattr(res, "block_number", None) or getattr(res, "block", None)}
+    _write(DATA / "testnet-deploy.json", out)
+    return 0 if getattr(res, "success", False) else 1
+
+
+def cmd_mine(a) -> int:
+    from .market import INTERVAL_SECONDS
+    from .miners import latest_herd_lean
+    from .rounds import miner_submit, next_cutoff
+    chain = _testnet(a)
+    horizon = INTERVAL_SECONDS[a.interval]
+    cutoff = next_cutoff(horizon, min_lead=90)
+    lean = latest_herd_lean(Path(a.herd)) if a.herd else None
+    probs = _demo_probs(a.kind, a.interval, cutoff, lean)
+    r = miner_submit(chain, a.hotkey, cutoff, probs)
+    print(json.dumps(r, indent=1, default=str))
+    return 0
+
+
+def cmd_validate(a) -> int:
+    from .market import INTERVAL_SECONDS
+    from .rounds import next_cutoff, validate
+    chain = _testnet(a)
+    horizon = INTERVAL_SECONDS[a.interval]
+    cutoff = a.cutoff or next_cutoff(horizon, min_lead=0)
+    rep = validate(chain, cutoff, horizon, a.interval, Path(a.ledger), set_weights=not a.no_weights)
+    _write(Path(a.out) / f"testnet-round-{cutoff}.json", rep.to_json())
+    return 0
+
+
+def cmd_status(a) -> int:
+    chain = _testnet(a)
+    print(json.dumps({"netuid": a.netuid, "block": chain.head(), "hotkeys": chain.hotkeys()}, indent=1))
+    return 0
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="herdcast", description=__doc__.splitlines()[0])
+    p.add_argument("--version", action="version", version=f"herdcast {__version__}")
+    s = p.add_subparsers(dest="cmd", required=True)
+
+    x = s.add_parser("sim", help="experiment A")
+    x.add_argument("--seeds", type=int, default=20)
+    x.set_defaults(fn=cmd_sim)
+
+    x = s.add_parser("backtest", help="experiments B and C")
+    x.add_argument("--cache", default="docs/data/candles")
+    x.add_argument("--perms", type=int, default=1000)
+    x.add_argument("--herd", help="Herd of Top Traders history.json (optional)")
+    x.set_defaults(fn=cmd_backtest)
+
+    x = s.add_parser("demo", help="rounds on a local chain")
+    x.add_argument("--rounds", type=int, default=2)
+    x.add_argument("--interval", default="5m", choices=["1m", "5m", "15m", "1h"])
+    x.add_argument("--out", default="runs/demo")
+    x.add_argument("--herd", help="Herd of Top Traders history.json (optional)")
+    x.set_defaults(fn=cmd_demo)
+
+    def net(x):
+        x.add_argument("--network", default="test")
+        x.add_argument("--netuid", type=int, default=0)
+        x.add_argument("--wallet", default="herdcast")
+        x.add_argument("--wallet-path", default=WALLET_PATH)
+        x.add_argument("--owner-hotkey", default="owner")
+
+    x = s.add_parser("deploy", help="testnet checks and subnet registration")
+    net(x)
+    x.add_argument("--execute", action="store_true")
+    x.set_defaults(fn=cmd_deploy)
+
+    x = s.add_parser("mine", help="publish one sealed forecast on testnet")
+    net(x)
+    x.add_argument("--hotkey", required=True)
+    x.add_argument("--kind", default="momentum", choices=["flat", "momentum", "herd"])
+    x.add_argument("--interval", default="1h", choices=["5m", "15m", "1h"])
+    x.add_argument("--herd")
+    x.set_defaults(fn=cmd_mine)
+
+    x = s.add_parser("validate", help="score one round on testnet and set weights")
+    net(x)
+    x.add_argument("--interval", default="1h", choices=["5m", "15m", "1h"])
+    x.add_argument("--cutoff", type=int)
+    x.add_argument("--ledger", default="runs/testnet-ledger.json")
+    x.add_argument("--out", default="docs/data")
+    x.add_argument("--no-weights", action="store_true")
+    x.set_defaults(fn=cmd_validate)
+
+    x = s.add_parser("status", help="read the testnet subnet")
+    net(x)
+    x.set_defaults(fn=cmd_status)
+
+    a = p.parse_args(argv)
+    return a.fn(a) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
