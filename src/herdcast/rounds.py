@@ -132,6 +132,16 @@ def append_log(log_path: Path | None, rep: RoundReport, chain) -> None:
         f.write(json.dumps(rec, default=str) + "\n")
 
 
+def _compact(res) -> dict | str:
+    """Short, loggable form of an SDK ExtrinsicResult."""
+    if not hasattr(res, "success"):
+        return str(res)[:300]
+    ev = sorted({e.get("event_id", "") for e in (getattr(res, "events", None) or []) if isinstance(e, dict)} - {""})
+    return {"success": bool(res.success), "message": str(getattr(res, "message", "")),
+            "extrinsic_id": getattr(res, "extrinsic_id", None), "block_hash": getattr(res, "block_hash", None),
+            "fee": str(getattr(res, "fee", "")), "events": [x for x in ev if "Weights" in x or "Commit" in x]}
+
+
 def validate(chain, cutoff: int, horizon: int, interval: str, ledger_path: Path,
              cutoff_block: int | None = None, set_weights: bool = True,
              log_path: Path | None = None, opener=None, outcome_fn=None) -> RoundReport:
@@ -168,7 +178,7 @@ def validate(chain, cutoff: int, horizon: int, interval: str, ledger_path: Path,
     if set_weights:
         try:
             r = retry(lambda: chain.set_weights(w), attempts=3)
-            rep.weights = {"set": w, "result": r if isinstance(r, dict) else str(r)}
+            rep.weights = {"set": w, "result": r if isinstance(r, dict) else _compact(r)}
         except Exception as e:  # noqa: BLE001
             rep.weights = {"set": w, "result": f"failed: {type(e).__name__}: {str(e)[:200]}"}
     append_log(log_path, rep, chain)
