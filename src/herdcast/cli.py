@@ -109,10 +109,10 @@ def cmd_demo(a) -> int:
         subs.append(miner_submit(chain, "momentum-twin", cutoff, mom))  # identical vector
         cut_block = snapshot_cutoff(chain, cutoff)
 
-        def late():  # tries to copy after the cutoff; must be rejected
+        def late():  # copies after the cutoff (the earliest it could read anything); must be rejected
             time.sleep(15)
             from .protocol import Forecast, seal
-            ct, _ = seal(Forecast(cutoff, mom), cutoff)
+            ct, _ = seal(Forecast(cutoff, mom), int(time.time()) + 6)  # a seal must open in the future
             chain.commit("late-copier", ct)
         t = threading.Thread(target=late)
         t.start()
