@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>herdcast round</title>
+<style>
+body{margin:0;background:#F7F5F0}
+.wrap{overflow-x:auto}
+svg{display:block;min-width:1120px}
+.n{font:600 16px 'IBM Plex Sans',sans-serif;fill:#1C1B19}
+.s{font:400 12px 'IBM Plex Mono',monospace;fill:#5F5B53}
+.l{font:500 12px 'IBM Plex Mono',monospace;fill:#5F5B53;letter-spacing:.04em}
+.t{font:500 28px 'Newsreader',serif;fill:#1C1B19}
+.c{font:italic 400 16px 'Newsreader',serif;fill:#5F5B53}
+</style></head><body><div class="wrap">
+<svg viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="mechanism-title mechanism-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="mechanism-title">One herdcast round</title>
+<desc id="mechanism-desc">Miners publish sealed forecasts as chain commitments before the cutoff; the validator opens them with drand after the cutoff, scores them against Hyperliquid prices one hour later and sets weights.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F5B53"/></marker>
+<marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A3B12"/></marker>
+</defs>
+<rect width="1120" height="470" fill="#F7F5F0"/>
+<text class="t" x="40" y="48">One round, cutoff T, horizon 1 hour</text>
+<!-- arrows first -->
+<line x1="240" y1="140" x2="316" y2="140" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="520" y1="140" x2="596" y2="140" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#ar)"/>
+<line x1="840" y1="140" x2="876" y2="140" stroke="#9A3B12" stroke-width="2" marker-end="url(#ara)"/>
+<path d="M520 324 L652 324 Q660 324 660 316 L660 188" fill="none" stroke="#5F5B53" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+<path d="M880 324 L788 324 Q780 324 780 316 L780 188" fill="none" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#ar)"/>
+<!-- arrow labels on masks -->
+<rect x="248" y="108" width="60" height="20" fill="#F7F5F0"/><text class="l" x="278" y="122" text-anchor="middle">SEALED</text>
+<rect x="526" y="108" width="64" height="20" fill="#F7F5F0"/><text class="l" x="558" y="122" text-anchor="middle">BLOCK≤T</text>
+<rect x="556" y="292" width="88" height="20" fill="#F7F5F0"/><text class="l" x="600" y="306" text-anchor="middle">OPENS AT T</text>
+<rect x="796" y="292" width="76" height="20" fill="#F7F5F0"/><text class="l" x="834" y="306" text-anchor="middle">CLOSE T+1H</text>
+<!-- nodes -->
+<rect x="40" y="92" width="200" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19" stroke-width="1"/>
+<text class="n" x="60" y="128">Miner</text>
+<text class="s" x="60" y="152">p for BTC ETH SOL HYPE</text>
+<text class="s" x="60" y="170">timelock to drand at T</text>
+<rect x="320" y="92" width="200" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19" stroke-width="1"/>
+<text class="n" x="340" y="128">Chain commitment</text>
+<text class="s" x="340" y="152">channel 7, 276 bytes</text>
+<text class="s" x="340" y="170">block number recorded</text>
+<rect x="600" y="92" width="240" height="96" rx="6" fill="#FBF1EC" stroke="#9A3B12" stroke-width="1.5"/>
+<text class="n" x="620" y="128">Validator</text>
+<text class="s" x="620" y="152">Brier skill vs coin flip</text>
+<text class="s" x="620" y="170">duplicates split, EMA 0.01</text>
+<rect x="880" y="92" width="200" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19" stroke-width="1"/>
+<text class="n" x="900" y="128">Weights</text>
+<text class="s" x="900" y="152">pay max(skill, 0)</text>
+<text class="s" x="900" y="170">set_weights on testnet</text>
+<rect x="320" y="276" width="200" height="96" rx="6" fill="#F7F5F0" stroke="#5F5B53" stroke-width="1" stroke-dasharray="4,3"/>
+<text class="n" x="340" y="312">drand quicknet</text>
+<text class="s" x="340" y="336">public, 3 s per round</text>
+<text class="s" x="340" y="354">nobody opens early</text>
+<rect x="880" y="276" width="200" height="96" rx="6" fill="#F7F5F0" stroke="#5F5B53" stroke-width="1" stroke-dasharray="4,3"/>
+<text class="n" x="900" y="312">Hyperliquid</text>
+<text class="s" x="900" y="336">public 1h candles</text>
+<text class="s" x="900" y="354">y = 1 if close rose</text>
+<text class="c" x="40" y="236">A commitment in a block after T is dropped. Copying is useless:</text>
+<text class="c" x="40" y="256">the forecast cannot be read until T, and after T it no longer counts.</text>
+<!-- legend -->
+<line x1="40" y1="420" x2="1080" y2="420" stroke="#D8D3C8"/>
+<rect x="40" y="436" width="16" height="12" rx="2" fill="#FFFFFF" stroke="#1C1B19"/><text class="s" x="64" y="446">subnet component</text>
+<rect x="220" y="436" width="16" height="12" rx="2" fill="#F7F5F0" stroke="#5F5B53" stroke-dasharray="4,3"/><text class="s" x="244" y="446">external public source</text>
+<rect x="420" y="436" width="16" height="12" rx="2" fill="#FBF1EC" stroke="#9A3B12"/><text class="s" x="444" y="446">where the incentive is decided</text>
+</svg></div></body></html>
