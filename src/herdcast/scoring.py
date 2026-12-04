@@ -1,6 +1,7 @@
 """The incentive mechanism: Brier skill, duplicate split, EMA, weights.
 
-Fixed in PREREGISTRATION.md (v1). Pure Python, no chain access.
+Fixed in PREREGISTRATION.md (v1) and PREREGISTRATION-v2.md (alpha 0.05 -> 0.01).
+Pure Python, no chain access.
 """
 from __future__ import annotations
 
@@ -9,7 +10,7 @@ from dataclasses import dataclass, field
 
 from .protocol import clip
 
-EMA_ALPHA = 0.05
+EMA_ALPHA = 0.01  # v2; v1 used 0.05 and failed A1
 
 
 def coin_score(p: float, y: int) -> float:

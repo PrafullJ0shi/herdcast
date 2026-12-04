@@ -36,9 +36,9 @@ def _ist(ts: float) -> str:
 
 def cmd_sim(a) -> int:
     from .sim import experiment_a
-    r = experiment_a(a.seeds)
-    _write(DATA / "experiment-a.json", r)
-    for h in ("A1", "A2", "A3"):
+    r = experiment_a(a.seeds, a.prereg)
+    _write(DATA / f"experiment-a-{a.prereg}.json", r)
+    for h in ("A1", "A2", "A3", "A4"):
         print(f"{h}: held in {r[h]['held']} of {r[h]['of']} seeds -> {'PASS' if r[h]['pass'] else 'FAIL'}")
     return 0
 
@@ -191,6 +191,7 @@ def main(argv=None) -> int:
 
     x = s.add_parser("sim", help="experiment A")
     x.add_argument("--seeds", type=int, default=20)
+    x.add_argument("--prereg", default="v2", choices=["v1", "v2"])
     x.set_defaults(fn=cmd_sim)
 
     x = s.add_parser("backtest", help="experiments B and C")
