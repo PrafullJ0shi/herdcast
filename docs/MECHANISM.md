@@ -14,7 +14,7 @@ who was calibrated, over how many rounds, measured by one fixed proper scoring r
 
 | Time | Who | What |
 |---|---|---|
-| before T | miner | encodes `hc1|T|p1,p2,p3,p4`, timelock-encrypts it to the drand quicknet round at T, publishes the ciphertext (about 276 bytes) as a channel commitment (mechanism 0, channel 7) |
+| before T | miner | encodes `hc1|T|p1,p2,p3,p4`, timelock-encrypts it to the drand quicknet round at T, publishes the ciphertext (about 280 bytes) as a channel commitment (mechanism 0, channel 7) |
 | T | validator | records the chain head. Commitments in later blocks are dropped |
 | T + a few s | validator | drand publishes round T; the validator decrypts every on-time commitment |
 | T + 1h | validator | reads the Hyperliquid 1h candles, sets y = 1 per coin if the close rose |

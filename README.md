@@ -38,7 +38,8 @@ Version 0.2.0, 4 December 2026.
 - **Testnet: subnet 670**, registered 4 December 2026, 16:50 IST (block 8,586,747, extrinsic
   `8586747-0006`, [explorer](https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/0xbc5382e3935064f6355ccb1f2968f947ec304127860a63e96f51a66e3801665e)).
   Activated, commit-reveal on, both reference miners registered (burns τ0.97 and τ1.21),
-  first sealed commitments on chain. Round evidence: [RESULTS](docs/RESULTS.md#testnet).
+  6 five-minute rounds scored on chain (12 sealed commitments, 6 of 6 opened with drand,
+  1 weights commit; the rest hit the 100-block weights limit). Hourly rounds running. Evidence: [RESULTS](docs/RESULTS.md#testnet).
 <!--/STATUS-TESTNET-->
 - `pytest`: **24 passed, 0 failed**.
 - Local chain: 3 rounds with real drand sealing and real Hyperliquid prices. A copy committed
@@ -108,7 +109,7 @@ Testnet registration, mining and validating: [docs/TESTNET.md](docs/TESTNET.md).
 ![One round: the miner seals before T, the validator snapshots at T, opens at T, scores at T+1h](docs/assets/mechanism.png)
 
 - **Miner** encodes `hc1|T|p_btc,p_eth,p_sol,p_hype`, seals it to the drand round at the
-  cutoff T and publishes it as a channel commitment (mechanism 0, channel 7, 276 bytes).
+  cutoff T and publishes it as a channel commitment (mechanism 0, channel 7, 280 bytes).
 - **Validator** records the chain head at T and drops later commitments, rejects seals that
   open before T and forecasts for another round, opens the rest with drand (with retries; a
   round is skipped, not guessed, if drand stays down) and waits for the hour to close.

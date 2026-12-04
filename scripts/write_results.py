@@ -10,7 +10,7 @@ sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
 a1, a2, a3, b, c, d = (j(n) for n in ("experiment-a-v1.json", "experiment-a-v2.json", "experiment-a-v3.json",
                                        "experiment-b.json", "experiment-c.json", "experiment-d.json"))
 dev = j("dev-explore-v3.json")
-local, test = jl("local-rounds.jsonl"), jl("testnet-rounds.jsonl")
+local, test, test5 = jl("local-rounds.jsonl"), jl("testnet-rounds.jsonl"), jl("testnet-rounds-5min.jsonl")
 pre, dep, tlog = j("testnet-precheck.json"), j("testnet-registered.json"), j("testnet-log.json")
 P = lambda ok: "pass" if ok else "**fail**"  # noqa: E731
 cell = lambda r, k: (f"{r[k]['held']}/{r[k]['of']} {P(r[k]['pass'])}" if r and k in r else "—")  # noqa: E731
@@ -75,11 +75,19 @@ L += ["", "Both below 0 on far too few hours to mean anything.", ""]
 
 def round_table(rows, title, note):
     out = [f"## {title}", "", note, "",
-           "| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected |", "|---|---|---|---|---|"]
+           "| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected | Weights |", "|---|---|---|---|---|---|"]
     for r in rows:
         oc = " ".join("–" if v is None else str(v) for v in r.get("outcomes", {}).values())
         rej = "; ".join(f"{k}: {v}" for k, v in r.get("rejected", {}).items()) or "none"
-        out.append(f"| {r['cutoff_ist']} | {r['status']} | {oc} | {len(r.get('accepted', {}))} | {rej} |")
+        w = r.get("weights") or {}
+        res = w.get("result") if isinstance(w, dict) else None
+        if isinstance(res, dict) and res.get("success"):
+            wt = f"set, `{res['extrinsic_id']}`" + (" (timelocked)" if "TimelockedWeightsCommitted" in res.get("events", []) else "")
+        elif isinstance(res, str):
+            wt = "refused: " + res.replace("failed: ChainError: ", "")[:70]
+        else:
+            wt = "—"
+        out.append(f"| {r['cutoff_ist']} | {r['status']} | {oc} | {len(r.get('accepted', {}))} | {rej} | {wt} |")
     if rows and rows[-1].get("scores"):
         last = rows[-1]
         out += ["", "Last scored round (duplicates share one score; the 72-round gate keeps every weight at the owner for now):", "",
@@ -103,10 +111,18 @@ if dep:
         det = e.get("message", "") + (f", burn {e['burn']}" if e.get("burn") else "") + (f", fee {e['fee']}" if e.get("fee") else "")
         L.append(f"| {e['at_ist']} | {e['step']} | `{e.get('extrinsic_id')}` | {det} |")
     L.append("")
+    if test5:
+        L += round_table(test5, "Testnet rounds, 5-minute smoke test",
+                         f"{len(test5)} consecutive 5-minute rounds on netuid {dep['netuid']}, 17:00 to 17:25 IST, both reference "
+                         "miners committing a drand-sealed forecast each round (280 bytes), the validator reading the commitments "
+                         "from the chain, opening them with drand and scoring them against real Hyperliquid candles. "
+                         "Nobody was paid: the 72-round gate keeps all weight on the owner. The subnet allows one weights "
+                         "update per 100 blocks (about 20 minutes), so most 5-minute rounds could not set weights; "
+                         "hourly rounds do not hit this. `docs/data/testnet-rounds-5min.jsonl`.")
     if test:
-        L += round_table(test, "Testnet rounds", f"{len(test)} rounds on netuid {dep['netuid']} in `docs/data/testnet-rounds.jsonl`.")
+        L += round_table(test, "Testnet rounds, hourly", f"{len(test)} hourly rounds on netuid {dep['netuid']} in `docs/data/testnet-rounds.jsonl`.")
     else:
-        L += ["No testnet round has been scored yet.", ""]
+        L += ["Hourly rounds (cutoffs on the hour, UTC) were started at 17:26 IST; the first scores at 19:00 IST. None has been scored at the time of writing.", ""]
 else:
     L += ["Not registered yet. Dry-run plan against the live chain:", "", "| Measure | Value |", "|---|---|",
           f"| Checked | {pre['checked_at_ist']}, block {pre['block']:,} |",

@@ -71,11 +71,11 @@ Both below 0 on far too few hours to mean anything.
 
 3 one-minute rounds from `herdcast demo`; the chain is a local stand-in. `docs/data/local-rounds.jsonl`.
 
-| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected |
-|---|---|---|---|---|
-| 04 Dec 2026, 15:18 IST | scored | 1 1 1 1 | 4 | late-copier: late: block 7 after cutoff block 6 |
-| 04 Dec 2026, 15:20 IST | scored | 0 0 0 0 | 4 | late-copier: late: block 17 after cutoff block 16 |
-| 04 Dec 2026, 15:22 IST | scored | 1 1 1 1 | 4 | late-copier: late: block 27 after cutoff block 26 |
+| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected | Weights |
+|---|---|---|---|---|---|
+| 04 Dec 2026, 15:18 IST | scored | 1 1 1 1 | 4 | late-copier: late: block 7 after cutoff block 6 | — |
+| 04 Dec 2026, 15:20 IST | scored | 0 0 0 0 | 4 | late-copier: late: block 17 after cutoff block 16 | — |
+| 04 Dec 2026, 15:22 IST | scored | 1 1 1 1 | 4 | late-copier: late: block 27 after cutoff block 26 | — |
 
 Last scored round (duplicates share one score; the 72-round gate keeps every weight at the owner for now):
 
@@ -100,5 +100,25 @@ Subnet registered on the Bittensor **testnet**: **netuid 670**, 04 Dec 2026, 16:
 | 04 Dec 2026, 16:58 IST | smoke round: channel commitment (sealed forecast, 280 B) | `8586774-0008` | Success, fee τ0.000408982 |
 | 04 Dec 2026, 16:58 IST | smoke round: channel commitment (sealed forecast, 280 B) | `8586775-0005` | Success, fee τ0.000408982 |
 
-No testnet round has been scored yet.
+## Testnet rounds, 5-minute smoke test
+
+6 consecutive 5-minute rounds on netuid 670, 17:00 to 17:25 IST, both reference miners committing a drand-sealed forecast each round (280 bytes), the validator reading the commitments from the chain, opening them with drand and scoring them against real Hyperliquid candles. Nobody was paid: the 72-round gate keeps all weight on the owner. The subnet allows one weights update per 100 blocks (about 20 minutes), so most 5-minute rounds could not set weights; hourly rounds do not hit this. `docs/data/testnet-rounds-5min.jsonl`.
+
+| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected | Weights |
+|---|---|---|---|---|---|
+| 04 Dec 2026, 17:00 IST | scored | 1 1 1 1 | 2 | none | refused: Weights on netuid 670 were last set 72 blocks ago; the rate limit is 1 |
+| 04 Dec 2026, 17:05 IST | scored | 1 1 1 0 | 2 | none | refused: Weights on netuid 670 were last set 97 blocks ago; the rate limit is 1 |
+| 04 Dec 2026, 17:10 IST | scored | 1 1 1 1 | 2 | none | set, `8586869-0006` (timelocked) |
+| 04 Dec 2026, 17:15 IST | scored | 0 0 0 0 | 2 | none | refused: Weights on netuid 670 were last set 25 blocks ago; the rate limit is 1 |
+| 04 Dec 2026, 17:20 IST | scored | 1 1 1 1 | 2 | none | refused: Weights on netuid 670 were last set 50 blocks ago; the rate limit is 1 |
+| 04 Dec 2026, 17:25 IST | scored | 0 0 0 0 | 2 | none | refused: Weights on netuid 670 were last set 75 blocks ago; the rate limit is 1 |
+
+Last scored round (duplicates share one score; the 72-round gate keeps every weight at the owner for now):
+
+| Hotkey | Round score | Estimate |
+|---|---|---|
+| `5ExjHWKv…n4DM` | -0.03095 | -0.010589 |
+| `5E4YFgNu…uqdN` | -0.00702 | +0.003781 |
+
+Hourly rounds (cutoffs on the hour, UTC) were started at 17:26 IST; the first scores at 19:00 IST. None has been scored at the time of writing.
 

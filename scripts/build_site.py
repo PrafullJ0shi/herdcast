@@ -10,7 +10,7 @@ jl = lambda n: [json.loads(x) for x in (D / n).read_text().splitlines() if x.str
 a1, a2, a3, b, c, d = (j(n) for n in ("experiment-a-v1.json", "experiment-a-v2.json", "experiment-a-v3.json",
                                        "experiment-b.json", "experiment-c.json", "experiment-d.json"))
 pre, reg, tlog = j("testnet-precheck.json"), j("testnet-registered.json"), j("testnet-log.json") or []
-local, test = jl("local-rounds.jsonl"), jl("testnet-rounds.jsonl")
+local, test, test5 = jl("local-rounds.jsonl"), jl("testnet-rounds.jsonl"), jl("testnet-rounds-5min.jsonl")
 e = html.escape
 res = lambda ok: '<span class="ok">pass</span>' if ok else '<span class="no">fail</span>'  # noqa: E731
 
@@ -48,8 +48,15 @@ if reg:
           f"{reg['block']:,}, extrinsic <code>{e(reg['extrinsic_id'])}</code> (<a href=\"{e(reg['explorer'])}\">block on the explorer</a>). "
           f"Owner coldkey <code>{e(reg['owner_coldkey'])}</code>.</p>"
           f"<table><thead><tr><th>When</th><th>Step</th><th>Extrinsic</th></tr></thead><tbody>{tx}</tbody></table>")
-    tn += (f"<p>{len(test)} testnet round(s) logged.</p><table>{thead}<tbody>{round_rows(test)}</tbody></table>" if test
-           else "<p class=note>No testnet round scored yet.</p>")
+    tn += (f"<p>{len(test5)} consecutive 5-minute rounds ran on netuid {reg['netuid']} (17:00 to 17:25 IST): both reference miners committed a "
+           "drand-sealed forecast every round, and the validator read the commitments from the chain, opened them and scored them against "
+           "Hyperliquid candles. Nobody is paid yet (72-round gate). The subnet allows one weights update per 100 blocks, so only 1 of 6 "
+           "5-minute rounds could set weights (a timelocked commit); hourly rounds do not hit that limit.</p>"
+           f"<table>{thead}<tbody>{round_rows(test5)}</tbody></table>")
+    if test:
+        tn += f"<p>{len(test)} hourly round(s) logged.</p><table>{thead}<tbody>{round_rows(test)}</tbody></table>"
+    else:
+        tn += "<p class=note>Hourly rounds started at 17:26 IST; none scored yet at build time.</p>"
 else:
     tn = (f"<p>Not registered yet. Checked {e(pre['checked_at_ist'])} at block {pre['block']:,}: lock cost "
           f"{e(pre['subnet_registration_cost'])}, planned fee {e(pre['plan_fee'])}.</p>")
