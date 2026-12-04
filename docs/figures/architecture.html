@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>herdcast architecture</title>
+<style>
+body{margin:0;background:#F7F5F0}.wrap{overflow-x:auto}svg{display:block;min-width:1120px}
+.n{font:600 16px 'IBM Plex Sans',sans-serif;fill:#1C1B19}.s{font:400 12px 'IBM Plex Mono',monospace;fill:#5F5B53}
+.l{font:500 12px 'IBM Plex Mono',monospace;fill:#5F5B53;letter-spacing:.04em}.t{font:500 28px 'Newsreader',serif;fill:#1C1B19}
+.e{font:500 12px 'IBM Plex Sans',sans-serif;fill:#5F5B53;letter-spacing:.12em}
+</style></head><body><div class="wrap">
+<svg viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="architecture-title architecture-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="architecture-title">herdcast architecture on the Bittensor testnet</title>
+<desc id="architecture-desc">Miners write sealed forecasts to chain commitments; the validator reads them at the cutoff, opens them with drand, scores them with Hyperliquid prices and sets weights, which Yuma consensus turns into emission.</desc>
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5F5B53"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9A3B12"/></marker>
+</defs>
+<rect width="1120" height="640" fill="#F7F5F0"/>
+<text class="t" x="40" y="40">Where each part runs</text>
+<!-- container -->
+<rect x="400" y="84" width="640" height="320" rx="6" fill="none" stroke="#5F5B53" stroke-width="1" stroke-dasharray="4,3"/>
+<text class="e" x="420" y="104">BITTENSOR TESTNET (SUBTENSOR)</text>
+<!-- arrows -->
+<line x1="320" y1="160" x2="436" y2="160" stroke="#9A3B12" stroke-width="2" marker-end="url(#a2)"/>
+<path d="M440 196 L368 196 Q360 196 360 204 L360 296 Q360 304 352 304 L324 304" fill="none" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="320" y1="352" x2="436" y2="352" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="680" y1="328" x2="756" y2="328" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#a1)"/>
+<line x1="140" y1="472" x2="140" y2="384" stroke="#5F5B53" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+<line x1="300" y1="472" x2="300" y2="384" stroke="#5F5B53" stroke-width="1.5" marker-end="url(#a1)"/>
+<path d="M880 280 L880 72 Q880 64 872 64 L188 64 Q180 64 180 72 L180 108" fill="none" stroke="#5F5B53" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#a1)"/>
+<!-- labels -->
+<rect x="336" y="128" width="84" height="20" fill="#F7F5F0"/><text class="l" x="378" y="142" text-anchor="middle">SEALED P</text>
+<rect x="372" y="240" width="76" height="20" fill="#F7F5F0"/><text class="l" x="410" y="254" text-anchor="middle">READ AT T</text>
+<rect x="330" y="364" width="96" height="20" fill="#F7F5F0"/><text class="l" x="378" y="378" text-anchor="middle">SET_WEIGHTS</text>
+<rect x="152" y="420" width="88" height="20" fill="#F7F5F0"/><text class="l" x="196" y="434" text-anchor="middle">OPENS AT T</text>
+<rect x="312" y="420" width="84" height="20" fill="#F7F5F0"/><text class="l" x="354" y="434" text-anchor="middle">CLOSE T+1H</text>
+<rect x="660" y="44" width="80" height="12" fill="#F7F5F0"/><text class="l" x="700" y="54" text-anchor="middle">EMISSION</text>
+<!-- nodes -->
+<rect x="40" y="112" width="280" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19"/>
+<text class="n" x="60" y="148">Miners</text><text class="s" x="60" y="172">herdcast mine --loop</text><text class="s" x="60" y="190">flat · momentum · herd (shadow)</text>
+<rect x="40" y="288" width="280" height="96" rx="6" fill="#FBF1EC" stroke="#9A3B12" stroke-width="1.5"/>
+<text class="n" x="60" y="324">Validator</text><text class="s" x="60" y="348">herdcast validate --loop</text><text class="s" x="60" y="366">writes testnet-rounds.jsonl</text>
+<rect x="440" y="112" width="240" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19"/>
+<text class="n" x="460" y="148">Commitments</text><text class="s" x="460" y="172">mechanism 0, channel 7</text><text class="s" x="460" y="190">one record per hotkey</text>
+<rect x="440" y="288" width="240" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19"/>
+<text class="n" x="460" y="324">Weights</text><text class="s" x="460" y="348">commit-reveal, 1 tempo</text><text class="s" x="460" y="366">max(skill, 0) per uid</text>
+<rect x="760" y="280" width="240" height="96" rx="6" fill="#FFFFFF" stroke="#1C1B19"/>
+<text class="n" x="780" y="316">Yuma consensus</text><text class="s" x="780" y="340">weights to incentive</text><text class="s" x="780" y="358">once per tempo</text>
+<rect x="40" y="472" width="200" height="88" rx="6" fill="#F7F5F0" stroke="#5F5B53" stroke-dasharray="4,3"/>
+<text class="n" x="60" y="506">drand quicknet</text><text class="s" x="60" y="530">public beacon</text>
+<rect x="260" y="472" width="200" height="88" rx="6" fill="#F7F5F0" stroke="#5F5B53" stroke-dasharray="4,3"/>
+<text class="n" x="280" y="506">Hyperliquid</text><text class="s" x="280" y="530">public 1h candles</text>
+<!-- legend -->
+<line x1="40" y1="592" x2="1080" y2="592" stroke="#D8D3C8"/>
+<rect x="40" y="606" width="16" height="12" rx="2" fill="#FFFFFF" stroke="#1C1B19"/><text class="s" x="64" y="616">herdcast code or chain state</text>
+<rect x="290" y="606" width="16" height="12" rx="2" fill="#F7F5F0" stroke="#5F5B53" stroke-dasharray="4,3"/><text class="s" x="314" y="616">external public source</text>
+<rect x="510" y="606" width="16" height="12" rx="2" fill="#FBF1EC" stroke="#9A3B12"/><text class="s" x="534" y="616">where the incentive is decided</text>
+<line x1="760" y1="612" x2="792" y2="612" stroke="#5F5B53" stroke-dasharray="5,4"/><text class="s" x="800" y="616">no transaction signed</text>
+</svg></div></body></html>
