@@ -124,8 +124,11 @@ class TestnetChain:
         return int(self.sub.block)
 
     def hotkeys(self) -> list[str]:
+        """Hotkeys in uid order (index = uid)."""
         mg = self.sub.subnets.metagraph(netuid=self.netuid)
-        return [n.hotkey for n in mg.neurons] if hasattr(mg, "neurons") else list(mg.hotkeys)
+        if hasattr(mg, "neurons"):
+            return [n.hotkey for n in sorted(mg.neurons, key=lambda n: int(getattr(n, "uid", 0)))]
+        return list(mg.hotkeys)
 
     def register(self, hotkey_name: str):
         w = self.wallet(hotkey_name)
@@ -168,8 +171,15 @@ def _parse_channel_record(hotkey: str, rec) -> Commitment | None:
         data = next(iter(data.values()))
     if isinstance(data, (bytes, bytearray)):
         data = bytes(data).hex()
-    if isinstance(data, str) and data.startswith("0x"):
-        data = data[2:]
-    if block is None or not isinstance(data, str):
+    if isinstance(data, str):
+        if data.startswith("0x"):
+            data = data[2:]
+        elif not _is_hex(data):  # the SDK renders bytes as UTF-8 text when they happen to decode
+            data = data.encode("utf-8").hex()
+    if not block or not isinstance(data, str) or not data:
         return None
     return Commitment(hotkey, int(block), data)
+
+
+def _is_hex(s: str) -> bool:
+    return len(s) % 2 == 0 and all(ch in "0123456789abcdefABCDEF" for ch in s)
