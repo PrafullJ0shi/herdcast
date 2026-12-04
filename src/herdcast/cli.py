@@ -175,11 +175,27 @@ def cmd_deploy(a) -> int:
         return 2
     res = sub.execute(bt.RegisterSubnet(), w)
     print(res)
-    out = {**rec, "register_result": str(res), "netuid": getattr(res, "netuid", None),
-           "extrinsic": getattr(res, "extrinsic_hash", None) or getattr(res, "tx_hash", None),
-           "block_included": getattr(res, "block_number", None) or getattr(res, "block", None)}
+    out = {**rec, "success": bool(getattr(res, "success", False)), "message": str(getattr(res, "message", "")),
+           "netuid": _netuid_from(res), "extrinsic_id": getattr(res, "extrinsic_id", None),
+           "block_hash": getattr(res, "block_hash", None), "explorer_url": getattr(res, "explorer_url", None),
+           "fee": str(getattr(res, "fee", ""))}
     _write(DATA / "testnet-deploy.json", out)
     return 0 if getattr(res, "success", False) else 1
+
+
+def _netuid_from(res):
+    """The new netuid from a RegisterSubnet result: its data, else the NetworkAdded event."""
+    import re
+    data = getattr(res, "data", None) or {}
+    if isinstance(data, dict) and data.get("netuid") is not None:
+        return int(data["netuid"])
+    for ev in getattr(res, "events", None) or []:
+        s = str(ev)
+        if "NetworkAdded" in s:
+            m = re.search(r"NetworkAdded\D*(\d+)", s)
+            if m:
+                return int(m.group(1))
+    return None
 
 
 def cmd_mine(a) -> int:
