@@ -98,3 +98,11 @@ class Ledger:
         return cls(alpha=d.get("alpha", EMA_ALPHA), skill=dict(d.get("skill", {})),
                    rounds=int(d.get("rounds", 0)), bias_correct=bool(d.get("bias_correct", False)),
                    min_rounds=int(d.get("min_rounds", 0)), n={k: int(v) for k, v in d.get("n", {}).items()})
+
+
+# The rule the live validator uses (PREREGISTRATION-v3.md).
+RULE_V3 = {"alpha": 0.002, "bias_correct": True, "min_rounds": 72}
+
+
+def live_ledger() -> Ledger:
+    return Ledger(**RULE_V3)
