@@ -1,17 +1,157 @@
 {
  "version": "0.1.0",
- "interval": "5m",
+ "interval": "1m",
  "rounds": [
   {
-   "round_id": 1796375100,
-   "horizon": 300,
-   "cutoff_block": 8,
+   "round_id": 1796377680,
+   "horizon": 60,
+   "cutoff_block": 6,
+   "outcomes": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "status": "scored",
+   "accepted": {
+    "flat": [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    "momentum": [
+     0.54,
+     0.54,
+     0.54,
+     0.53
+    ],
+    "herd": [
+     0.5,
+     0.5,
+     0.6,
+     0.41
+    ],
+    "momentum-twin": [
+     0.54,
+     0.54,
+     0.54,
+     0.53
+    ]
+   },
+   "rejected": {
+    "late-copier": "late: block 7 after cutoff block 6"
+   },
+   "scores": {
+    "flat": 0.0,
+    "momentum": 0.01803750000000002,
+    "herd": -0.0020250000000000268,
+    "momentum-twin": 0.01803750000000002,
+    "late-copier": 0.0
+   },
+   "skill": {
+    "flat": 0.0,
+    "momentum": 0.0180375,
+    "herd": -0.002025000000000025,
+    "momentum-twin": 0.0180375,
+    "late-copier": 0.0
+   },
+   "weights": {
+    "set": {
+     "owner": 1.0,
+     "flat": 0.0,
+     "momentum": 0.0,
+     "herd": 0.0,
+     "momentum-twin": 0.0,
+     "late-copier": 0.0
+    },
+    "result": {
+     "block": 12,
+     "uids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "weights": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "submissions": [
+    {
+     "hotkey": "flat",
+     "round": 1796377680,
+     "drand_round": 34524772,
+     "bytes": 280,
+     "probs": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "result": 1
+    },
+    {
+     "hotkey": "momentum",
+     "round": 1796377680,
+     "drand_round": 34524772,
+     "bytes": 280,
+     "probs": [
+      0.5383,
+      0.5367,
+      0.5432,
+      0.5276
+     ],
+     "result": 1
+    },
+    {
+     "hotkey": "herd",
+     "round": 1796377680,
+     "drand_round": 34524772,
+     "bytes": 280,
+     "probs": [
+      0.5,
+      0.5,
+      0.6,
+      0.4131
+     ],
+     "result": 1
+    },
+    {
+     "hotkey": "momentum-twin",
+     "round": 1796377680,
+     "drand_round": 34524772,
+     "bytes": 280,
+     "probs": [
+      0.5383,
+      0.5367,
+      0.5432,
+      0.5276
+     ],
+     "result": 2
+    }
+   ],
+   "cutoff_ist": "04 Dec 2026, 15:18 IST"
+  },
+  {
+   "round_id": 1796377800,
+   "horizon": 60,
+   "cutoff_block": 16,
    "outcomes": [
     0,
     0,
     0,
     0
    ],
+   "status": "scored",
    "accepted": {
     "flat": [
      0.5,
@@ -23,7 +163,7 @@
      0.46,
      0.46,
      0.46,
-     0.45
+     0.46
     ],
     "herd": [
      0.5,
@@ -35,37 +175,37 @@
      0.46,
      0.46,
      0.46,
-     0.45
+     0.46
     ]
    },
    "rejected": {
-    "late-copier": "late: block 9 after cutoff block 8"
+    "late-copier": "late: block 17 after cutoff block 16"
    },
    "scores": {
     "flat": 0.0,
-    "momentum": 0.020337499999999994,
+    "momentum": 0.019199999999999995,
     "herd": -0.00702499999999999,
-    "momentum-twin": 0.020337499999999994,
+    "momentum-twin": 0.019199999999999995,
     "late-copier": 0.0
    },
    "skill": {
     "flat": 0.0,
-    "momentum": 0.00020337499999999994,
-    "herd": -7.024999999999989e-05,
-    "momentum-twin": 0.00020337499999999994,
+    "momentum": 0.018619331831831842,
+    "herd": -0.004527502502502511,
+    "momentum-twin": 0.018619331831831842,
     "late-copier": 0.0
    },
    "weights": {
     "set": {
-     "owner": 0.0,
+     "owner": 1.0,
      "flat": 0.0,
-     "momentum": 0.5,
+     "momentum": 0.0,
      "herd": 0.0,
-     "momentum-twin": 0.5,
+     "momentum-twin": 0.0,
      "late-copier": 0.0
     },
     "result": {
-     "block": 34,
+     "block": 22,
      "uids": [
       0,
       1,
@@ -75,11 +215,11 @@
       5
      ],
      "weights": [
+      1.0,
       0.0,
       0.0,
-      0.5,
       0.0,
-      0.5,
+      0.0,
       0.0
      ]
     }
@@ -87,45 +227,70 @@
    "submissions": [
     {
      "hotkey": "flat",
-     "round": 1796375100,
-     "drand_round": 34523912,
+     "round": 1796377800,
+     "drand_round": 34524812,
      "bytes": 280,
-     "result": 1
+     "probs": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "result": 12
     },
     {
      "hotkey": "momentum",
-     "round": 1796375100,
-     "drand_round": 34523912,
+     "round": 1796377800,
+     "drand_round": 34524812,
      "bytes": 280,
-     "result": 1
+     "probs": [
+      0.4565,
+      0.464,
+      0.459,
+      0.459
+     ],
+     "result": 12
     },
     {
      "hotkey": "herd",
-     "round": 1796375100,
-     "drand_round": 34523912,
+     "round": 1796377800,
+     "drand_round": 34524812,
      "bytes": 280,
-     "result": 1
+     "probs": [
+      0.5,
+      0.5,
+      0.6,
+      0.4131
+     ],
+     "result": 12
     },
     {
      "hotkey": "momentum-twin",
-     "round": 1796375100,
-     "drand_round": 34523912,
+     "round": 1796377800,
+     "drand_round": 34524812,
      "bytes": 280,
-     "result": 2
+     "probs": [
+      0.4565,
+      0.464,
+      0.459,
+      0.459
+     ],
+     "result": 13
     }
    ],
-   "cutoff_ist": "04 Dec 2026, 14:35 IST"
+   "cutoff_ist": "04 Dec 2026, 15:20 IST"
   },
   {
-   "round_id": 1796375700,
-   "horizon": 300,
-   "cutoff_block": 58,
+   "round_id": 1796377920,
+   "horizon": 60,
+   "cutoff_block": 26,
    "outcomes": [
     1,
-    0,
+    1,
     1,
     1
    ],
+   "status": "scored",
    "accepted": {
     "flat": [
      0.5,
@@ -134,10 +299,10 @@
      0.5
     ],
     "momentum": [
+     0.53,
      0.52,
-     0.51,
-     0.5,
-     0.51
+     0.54,
+     0.54
     ],
     "herd": [
      0.5,
@@ -146,40 +311,40 @@
      0.41
     ],
     "momentum-twin": [
+     0.53,
      0.52,
-     0.51,
-     0.5,
-     0.51
+     0.54,
+     0.54
     ]
    },
    "rejected": {
-    "late-copier": "late: block 59 after cutoff block 58"
+    "late-copier": "late: block 27 after cutoff block 26"
    },
    "scores": {
     "flat": 0.0,
-    "momentum": 0.0024250000000000035,
+    "momentum": 0.015687500000000014,
     "herd": -0.0020250000000000268,
-    "momentum-twin": 0.0024250000000000035,
+    "momentum-twin": 0.015687500000000014,
     "late-copier": 0.0
    },
    "skill": {
     "flat": 0.0,
-    "momentum": 0.00022559124999999998,
-    "herd": -8.979750000000016e-05,
-    "momentum-twin": 0.00022559124999999998,
+    "momentum": 0.01764009739131949,
+    "herd": -0.0036916644399940892,
+    "momentum-twin": 0.01764009739131949,
     "late-copier": 0.0
    },
    "weights": {
     "set": {
-     "owner": 0.0,
+     "owner": 1.0,
      "flat": 0.0,
-     "momentum": 0.5,
+     "momentum": 0.0,
      "herd": 0.0,
-     "momentum-twin": 0.5,
+     "momentum-twin": 0.0,
      "late-copier": 0.0
     },
     "result": {
-     "block": 83,
+     "block": 32,
      "uids": [
       0,
       1,
@@ -189,11 +354,11 @@
       5
      ],
      "weights": [
+      1.0,
       0.0,
       0.0,
-      0.5,
       0.0,
-      0.5,
+      0.0,
       0.0
      ]
     }
@@ -201,34 +366,58 @@
    "submissions": [
     {
      "hotkey": "flat",
-     "round": 1796375700,
-     "drand_round": 34524112,
+     "round": 1796377920,
+     "drand_round": 34524852,
      "bytes": 280,
-     "result": 34
+     "probs": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ],
+     "result": 22
     },
     {
      "hotkey": "momentum",
-     "round": 1796375700,
-     "drand_round": 34524112,
+     "round": 1796377920,
+     "drand_round": 34524852,
      "bytes": 280,
-     "result": 34
+     "probs": [
+      0.5297,
+      0.5206,
+      0.5358,
+      0.5355
+     ],
+     "result": 23
     },
     {
      "hotkey": "herd",
-     "round": 1796375700,
-     "drand_round": 34524112,
+     "round": 1796377920,
+     "drand_round": 34524852,
      "bytes": 280,
-     "result": 34
+     "probs": [
+      0.5,
+      0.5,
+      0.6,
+      0.4131
+     ],
+     "result": 23
     },
     {
      "hotkey": "momentum-twin",
-     "round": 1796375700,
-     "drand_round": 34524112,
+     "round": 1796377920,
+     "drand_round": 34524852,
      "bytes": 280,
-     "result": 35
+     "probs": [
+      0.5297,
+      0.5206,
+      0.5358,
+      0.5355
+     ],
+     "result": 23
     }
    ],
-   "cutoff_ist": "04 Dec 2026, 14:45 IST"
+   "cutoff_ist": "04 Dec 2026, 15:22 IST"
   }
  ],
  "herd_lean": {
