@@ -95,13 +95,16 @@ if local:
                      "`docs/data/local-rounds.jsonl`.")
 L += ["## Testnet", ""]
 if dep:
-    L += [f"Subnet registered on the Bittensor testnet: **netuid {dep['netuid']}**.", "",
-          "| Step | Result |", "|---|---|"]
+    L += [f"Subnet registered on the Bittensor **testnet**: **netuid {dep['netuid']}**, {dep['at_ist']}, block "
+          f"{dep['block']:,}, extrinsic `{dep['extrinsic_id']}`, lock {dep['lock_cost']}, fee {dep['fee']}. "
+          f"[Block on the explorer]({dep['explorer']}). Owner coldkey `{dep['owner_coldkey']}`.", "",
+          "| When | Step | Extrinsic | Detail |", "|---|---|---|---|"]
     for e in (tlog or []):
-        L.append(f"| {e['at_ist']} · {e['step']} | {e['result'][:140]} |")
+        det = e.get("message", "") + (f", burn {e['burn']}" if e.get("burn") else "") + (f", fee {e['fee']}" if e.get("fee") else "")
+        L.append(f"| {e['at_ist']} | {e['step']} | `{e.get('extrinsic_id')}` | {det} |")
     L.append("")
     if test:
-        L += round_table(test, "Testnet rounds", f"{len(test)} rounds in `docs/data/testnet-rounds.jsonl`.")
+        L += round_table(test, "Testnet rounds", f"{len(test)} rounds on netuid {dep['netuid']} in `docs/data/testnet-rounds.jsonl`.")
     else:
         L += ["No testnet round has been scored yet.", ""]
 else:

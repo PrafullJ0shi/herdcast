@@ -3,8 +3,12 @@
 Bittensor public testnet only (`wss://test.finney.opentensor.ai:443`, `--network test`). The
 CLI exits on `finney` or any mainnet name. Test TAO has no value; no real TAO is used.
 
-<!--TESTNET-STATE-->
-<!--/TESTNET-STATE-->
+## State
+
+**Subnet 670**, registered 4 December 2026, 16:50 IST (block 8,586,747, extrinsic
+`8586747-0006`). Activated at extrinsic `8586759-0007`; commit-reveal weights are on; miners
+`miner-momentum` and `miner-herd` registered. Every step with its extrinsic is in
+[RESULTS](RESULTS.md#testnet) and `docs/data/testnet-log.json`.
 
 ## Chain facts read before registering (4 December 2026)
 
@@ -70,6 +74,6 @@ weights and appends one line per round to `docs/data/testnet-rounds.jsonl`
 ([format](ROUND-LOG.md)). Steps 3 to 5 are also in `scripts/testnet-bringup.sh` (dry run
 unless `EXECUTE=1`).
 
-## Not yet verified on testnet
+## What has and has not run against the live subnet
 
-Anything not listed under "State" above has not run against the live subnet yet.
+See [RESULTS](RESULTS.md#testnet) for the rounds that ran. Anything not listed there has not run.

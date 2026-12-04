@@ -43,10 +43,11 @@ def round_rows(rows):
 
 thead = "<thead><tr><th>Cutoff</th><th>Status</th><th>BTC ETH SOL HYPE</th><th>Accepted</th><th>Rejected</th></tr></thead>"
 if reg:
-    tx = "".join(f"<tr><td>{e(x['at_ist'])}</td><td>{e(x['step'])}</td><td class=m>{e(x['result'][:120])}</td></tr>" for x in tlog)
-    tn = (f"<p>Registered on the Bittensor testnet: <b>netuid {reg['netuid']}</b>, {e(reg['at_ist'])}, block "
-          f"{reg.get('block', '—')}. Owner coldkey <code>{e(pre['coldkey'])}</code>.</p>"
-          f"<table><thead><tr><th>When</th><th>Step</th><th>Result</th></tr></thead><tbody>{tx}</tbody></table>")
+    tx = "".join(f"<tr><td>{e(x['at_ist'])}</td><td>{e(x['step'])}</td><td class=m>{e(str(x.get('extrinsic_id')))}</td></tr>" for x in tlog)
+    tn = (f"<p>Registered on the Bittensor <b>testnet</b>: <b>netuid {reg['netuid']}</b>, {e(reg['at_ist'])}, block "
+          f"{reg['block']:,}, extrinsic <code>{e(reg['extrinsic_id'])}</code> (<a href=\"{e(reg['explorer'])}\">block on the explorer</a>). "
+          f"Owner coldkey <code>{e(reg['owner_coldkey'])}</code>.</p>"
+          f"<table><thead><tr><th>When</th><th>Step</th><th>Extrinsic</th></tr></thead><tbody>{tx}</tbody></table>")
     tn += (f"<p>{len(test)} testnet round(s) logged.</p><table>{thead}<tbody>{round_rows(test)}</tbody></table>" if test
            else "<p class=note>No testnet round scored yet.</p>")
 else:

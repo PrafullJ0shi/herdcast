@@ -89,11 +89,16 @@ Last scored round (duplicates share one score; the 72-round gate keeps every wei
 
 ## Testnet
 
-Not registered yet. Dry-run plan against the live chain:
+Subnet registered on the Bittensor **testnet**: **netuid 670**, 04 Dec 2026, 16:50 IST, block 8,586,747, extrinsic `8586747-0006`, lock τ1.000000000, fee τ0.001731779. [Block on the explorer](https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/0xbc5382e3935064f6355ccb1f2968f947ec304127860a63e96f51a66e3801665e). Owner coldkey `5GHtYKA11u2WNZz8qAaybRTyHkRqpPDCiwjMspiGGy2QXo9M`.
 
-| Measure | Value |
-|---|---|
-| Checked | 04 Dec 2026, 14:24 IST, block 8,586,015 |
-| Lock cost | τ1.000000000 |
-| Planned fee | τ0.001731779 |
+| When | Step | Extrinsic | Detail |
+|---|---|---|---|
+| 04 Dec 2026, 16:50 IST | register_network (subnet) | `8586747-0006` | Subnet 670 registered, fee τ0.001731779 |
+| 04 Dec 2026, 16:53 IST | start_call | `8586759-0007` | Success (subnet activated), fee τ0.000172344 |
+| 04 Dec 2026, 16:55 IST | burned_register miner-momentum | `8586765-0008` | Success, burn τ0.971531934, fee τ0.001202935 |
+| 04 Dec 2026, 16:56 IST | burned_register miner-herd | `8586770-0006` | Success, burn τ1.212402023, fee τ0.001202935 |
+| 04 Dec 2026, 16:58 IST | smoke round: channel commitment (sealed forecast, 280 B) | `8586774-0008` | Success, fee τ0.000408982 |
+| 04 Dec 2026, 16:58 IST | smoke round: channel commitment (sealed forecast, 280 B) | `8586775-0005` | Success, fee τ0.000408982 |
+
+No testnet round has been scored yet.
 

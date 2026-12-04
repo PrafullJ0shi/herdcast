@@ -10,7 +10,7 @@
   <img alt="bittensor SDK 11.3.8" src="https://img.shields.io/badge/bittensor%20SDK-11.3.8-5F5B53">
   <img alt="Tests: 24 passed" src="https://img.shields.io/badge/tests-24%20passed-5F5B53">
   <a href="docs/RESULTS.md"><img alt="Preregistered: v1, v2, v3" src="https://img.shields.io/badge/preregistered-v1%20%C2%B7%20v2%20%C2%B7%20v3-5F5B53"></a>
-  <!--BADGE-TESTNET--><a href="docs/TESTNET.md"><img alt="Testnet: not registered yet" src="https://img.shields.io/badge/testnet-not%20registered%20yet-5F5B53"></a><!--/BADGE-TESTNET-->
+  <!--BADGE-TESTNET--><a href="docs/RESULTS.md#testnet"><img alt="Testnet: netuid 670" src="https://img.shields.io/badge/testnet-netuid%20670-9A3B12"></a><!--/BADGE-TESTNET-->
 </p>
 
 # herdcast: a Bittensor subnet for sealed hourly crypto forecasts, scored against public prices
@@ -35,8 +35,10 @@ no API keys, testnet only.
 Version 0.2.0, 4 December 2026.
 
 <!--STATUS-TESTNET-->
-- **Testnet:** not registered yet. The coldkey holds 5 test TAO; registration is waiting for
-  the network-wide rate limit (one new subnet per 720 blocks) to open.
+- **Testnet: subnet 670**, registered 4 December 2026, 16:50 IST (block 8,586,747, extrinsic
+  `8586747-0006`, [explorer](https://polkadot.js.org/apps/?rpc=wss%3A%2F%2Ftest.finney.opentensor.ai%3A443#/explorer/query/0xbc5382e3935064f6355ccb1f2968f947ec304127860a63e96f51a66e3801665e)).
+  Activated, commit-reveal on, both reference miners registered (burns τ0.97 and τ1.21),
+  first sealed commitments on chain. Round evidence: [RESULTS](docs/RESULTS.md#testnet).
 <!--/STATUS-TESTNET-->
 - `pytest`: **24 passed, 0 failed**.
 - Local chain: 3 rounds with real drand sealing and real Hyperliquid prices. A copy committed
