@@ -1,0 +1,140 @@
+{
+ "foot": "herdcast · github.com/PrafullJ0shi/herdcast · testnet netuid 670 · built with AI-assisted coding",
+ "slides": [
+  {
+   "title": "herdcast",
+   "body": "A Bittensor subnet for sealed hourly crypto direction forecasts, scored against real prices. Track 1, Build a Subnet. Testnet only.",
+   "captions": [
+    [
+     "Miners seal each forecast before the hour. Validators score it after.",
+     6
+    ]
+   ],
+   "body_size": 46
+  },
+  {
+   "title": "The problem",
+   "body": "Signal sellers can edit, delete or backfill a track record, and a published forecast can be copied at once. Buyers cannot tell a calibrated forecaster from a lucky one or a copier.",
+   "captions": [
+    [
+     "A forecast has value only if it cannot be edited later or copied earlier.",
+     7
+    ]
+   ],
+   "body_size": 46
+  },
+  {
+   "title": "Architecture",
+   "body": "",
+   "image": "docs/assets/architecture.png",
+   "max_h": 660,
+   "captions": [
+    [
+     "Commitments are drand-timelocked to the cutoff T. The validator snapshots the chain at T.",
+     6
+    ],
+    [
+     "A commitment in a later block is dropped. Scores use Hyperliquid prices.",
+     6
+    ]
+   ]
+  },
+  {
+   "title": "Registered on testnet: netuid 670",
+   "body": "",
+   "cmd": "herdcast deploy --network test --execute",
+   "output": "04 Dec 2026, 16:50 IST  block 8,586,747  extrinsic 8586747-0006\nlock τ1.0  fee τ0.00173  Subnet 670 registered\n\n16:53  start_call            8586759-0007  activated, commit-reveal on\n16:55  miner-momentum        8586765-0008  burn τ0.97\n16:56  miner-herd            8586770-0006  burn τ1.21",
+   "mono_size": 32,
+   "captions": [
+    [
+     "Subnet 670 on the Bittensor testnet, registered 4 December 2026 at 16:50 IST.",
+     7
+    ],
+    [
+     "Activated. Both reference miners registered. Commit-reveal weights are on.",
+     7
+    ]
+   ]
+  },
+  {
+   "title": "Six real rounds on netuid 670",
+   "body": "",
+   "cmd": "herdcast validate --network test --netuid 670 --interval 5m --loop",
+   "output": "cutoff IST   outcomes BTC ETH SOL HYPE   commitments   weights\n17:00        1 1 1 1                     2 opened     refused: 100-block limit\n17:05        1 1 1 0                     2 opened     refused: 100-block limit\n17:10        1 1 1 1                     2 opened     set 8586869-0006\n17:15        0 0 0 0                     2 opened     refused: 100-block limit\n17:20        1 1 1 1                     2 opened     refused: 100-block limit\n17:25        0 0 0 0                     2 opened     refused: 100-block limit",
+   "mono_size": 28,
+   "captions": [
+    [
+     "12 drand-sealed commitments, 280 bytes each, read from the chain, opened and scored. 0 rejected.",
+     9
+    ],
+    [
+     "Real Hyperliquid candles gave the outcomes. Nobody is paid yet: a hotkey needs 72 scored rounds.",
+     8
+    ]
+   ]
+  },
+  {
+   "title": "The weights limit",
+   "body": "The subnet accepts one weights update per 100 blocks, about 20 minutes. 5-minute rounds hit it in 5 of 6 rounds, so the live rounds run hourly. The one accepted update was a timelocked commit.",
+   "captions": [
+    [
+     "A real finding from the test: 5 of 6 weight updates were refused. Hourly rounds avoid it.",
+     8
+    ]
+   ],
+   "body_size": 46
+  },
+  {
+   "title": "Scoring rule v3, unseen seeds",
+   "body": "",
+   "cmd": "herdcast sim",
+   "output": "A1 skilled out-earns 20 spray hotkeys   20/20  pass\nA2 five clones gain nothing             20/20  pass\nA3 flat 0.5 earns nothing               20/20  pass\nA4 spray hotkeys at most 5%             20/20  pass\nA5 lagged copier at most 5%             20/20  pass\nA6 late joiner paid by round 500        17/20  FAIL (needed 18)",
+   "mono_size": 36,
+   "captions": [
+    [
+     "Hash-locked before the run. v1 failed A1 at 16 of 20, v2 at 17 of 20.",
+     7
+    ],
+    [
+     "v3 passes five tests and fails the late-joiner test, 17 of 20. The failure stays in the record.",
+     8
+    ]
+   ]
+  },
+  {
+   "title": "Reference miner, out of sample",
+   "body": "5,000 Hyperliquid hours, 1,471 held out. The momentum miner scores −0.000336, permutation p 0.158: no edge. It is a baseline that exercises the mechanism.",
+   "captions": [
+    [
+     "The reference miners have no edge, and the page says so.",
+     6
+    ]
+   ],
+   "body_size": 46
+  },
+  {
+   "title": "Tests",
+   "body": "",
+   "cmd": "pytest -q",
+   "output": "........................                                  [100%]\n24 passed",
+   "mono_size": 44,
+   "captions": [
+    [
+     "24 tests pass.",
+     4
+    ]
+   ]
+  },
+  {
+   "title": "herdcast",
+   "body": "github.com/PrafullJ0shi/herdcast · prafullj0shi.github.io/herdcast<br>Mechanism, threat model, results and round logs are in the repository.",
+   "captions": [
+    [
+     "Testnet only. Preregistered results, failures included.",
+     5
+    ]
+   ],
+   "body_size": 46
+  }
+ ]
+}
