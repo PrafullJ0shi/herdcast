@@ -120,5 +120,18 @@ Last scored round (duplicates share one score; the 72-round gate keeps every wei
 | `5ExjHWKv…n4DM` | -0.03095 | -0.010589 |
 | `5E4YFgNu…uqdN` | -0.00702 | +0.003781 |
 
-Hourly rounds (cutoffs on the UTC hour, which is half past the hour in IST) started with the 17:30 IST cutoff; it scores at 18:30 IST. None has been scored at the time of writing.
+## Testnet rounds, hourly
+
+1 hourly rounds on netuid 670 in `docs/data/testnet-rounds.jsonl`.
+
+| Cutoff | Status | Outcomes BTC ETH SOL HYPE | Accepted | Rejected | Weights |
+|---|---|---|---|---|---|
+| 04 Dec 2026, 17:30 IST | scored | 1 1 0 1 | 2 | none | set, `8587244-0006` (timelocked) |
+
+Last scored round (duplicates share one score; the 72-round gate keeps every weight at the owner for now):
+
+| Hotkey | Round score | Estimate |
+|---|---|---|
+| `5ExjHWKv…n4DM` | -0.02393 | -0.023925 |
+| `5E4YFgNu…uqdN` | -0.05203 | -0.052025 |
 
