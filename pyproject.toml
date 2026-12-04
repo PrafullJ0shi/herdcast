@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "herdcast"
+version = "0.1.0"
+description = "A Bittensor testnet subnet where miners publish sealed crypto direction forecasts and validators score them with the Brier score."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Prafull Joshi" }]
+requires-python = ">=3.10"
+dependencies = ["bittensor==11.3.8"]
+keywords = ["bittensor", "subnet", "testnet", "forecasting", "brier-score", "timelock", "drand", "hyperliquid", "incentive-mechanism"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+herdcast = "herdcast.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
